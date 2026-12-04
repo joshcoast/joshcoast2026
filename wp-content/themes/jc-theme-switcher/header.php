@@ -16,6 +16,7 @@ $style_scheme = jc_16bit_arcade_get_style_scheme();
 ?>
 <body <?php body_class(); ?> data-style-scheme="<?php echo esc_attr( $style_scheme ); ?>" data-theme-uri="<?php echo esc_url( trailingslashit( get_theme_file_uri( '' ) ) ); ?>">
 <?php wp_body_open(); ?>
+<a class="skip-link" href="#main-content"><?php esc_html_e( 'Skip to content', 'jc-16bit-arcade' ); ?></a>
 <div class="jc-stars" aria-hidden="true"></div>
 <div class="jc-bottom-scene" aria-hidden="true"></div>
 <header class="jc-topbar">
@@ -69,4 +70,4 @@ $style_scheme = jc_16bit_arcade_get_style_scheme();
 		</button>
 	</div>
 </header>
-<main class="jc-wrap">
+<main class="jc-wrap" id="main-content" tabindex="-1">
