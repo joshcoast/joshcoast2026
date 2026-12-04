@@ -30,7 +30,9 @@ Tags: portfolio, blog, custom-logo, custom-menu, featured-images, full-site-edit
 	color: #000;
 }
 
-.skip-link:focus {
+/* Keep scheme link colors from overriding the skip link's contrast. */
+body[data-style-scheme] .skip-link:focus {
+	color: #000;
 	transform: translateY(0);
 }
 
