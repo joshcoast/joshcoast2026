@@ -33,29 +33,19 @@ get_header();
 				<nav class="jc-project-nav" aria-label="<?php esc_attr_e( 'More posts', 'jc-16bit-arcade' ); ?>">
 					<?php foreach ( $jc_nav_items as $jc_dir => $jc_target ) : ?>
 						<a class="jc-project-nav__item jc-project-nav__item--<?php echo esc_attr( $jc_dir ); ?>" href="<?php echo esc_url( get_permalink( $jc_target ) ); ?>" rel="<?php echo 'previous' === $jc_dir ? 'prev' : 'next'; ?>">
-							<span class="jc-project-nav__media" aria-hidden="true">
-								<?php
-								if ( has_post_thumbnail( $jc_target ) ) {
-									echo get_the_post_thumbnail(
-										$jc_target,
-										'medium',
-										array(
-											'loading'  => 'lazy',
-											'decoding' => 'async',
-											'alt'      => '',
-										)
-									);
-								} else {
-									$jc_image = jc_16bit_arcade_get_post_category_image( $jc_target->ID );
-
-									echo '<img src="' . esc_url( $jc_image['url'] ) . '" alt="" loading="lazy" decoding="async"';
-									foreach ( $jc_image['urls'] as $jc_scheme => $jc_url ) {
-										echo ' data-style-scheme-src-' . esc_attr( $jc_scheme ) . '="' . esc_url( $jc_url ) . '"';
-									}
-									echo ' />';
-								}
+							<?php
+							$jc_image = jc_16bit_arcade_get_post_category_image( $jc_target->ID );
+							if ( has_post_thumbnail( $jc_target ) ) :
 								?>
-							</span>
+								<span class="jc-project-nav__media jc-copy--playful" aria-hidden="true">
+									<?php echo get_the_post_thumbnail( $jc_target, 'medium', array( 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '' ) ); ?>
+								</span>
+								<span class="jc-project-nav__media jc-copy--editorial" aria-hidden="true">
+									<img src="<?php echo esc_url( $jc_image['urls']['editorial'] ); ?>" alt="" loading="lazy" decoding="async" />
+								</span>
+							<?php else : ?>
+								<span class="jc-project-nav__media" aria-hidden="true"><?php jc_16bit_arcade_render_category_image( $jc_image ); ?></span>
+							<?php endif; ?>
 							<span class="jc-project-nav__copy">
 								<span class="jc-project-nav__eyebrow">
 									<span class="jc-project-nav__arrow" aria-hidden="true">

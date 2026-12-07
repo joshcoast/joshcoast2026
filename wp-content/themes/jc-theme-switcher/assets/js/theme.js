@@ -30,11 +30,15 @@
 		const effectiveScheme = scheme || DEFAULT_STYLE_SCHEME;
 
 		document
-			.querySelectorAll('.jc-card__thumb img[data-style-scheme-src-' + effectiveScheme + '], .jc-single-post__hero img[data-style-scheme-src-' + effectiveScheme + ']')
+			.querySelectorAll('img[data-style-scheme-src-' + effectiveScheme + ']')
 			.forEach((img) => {
-				const newSrc = img.dataset['styleSchemeSrc' + effectiveScheme.charAt(0).toUpperCase() + effectiveScheme.slice(1)];
+				const newSrc = img.getAttribute('data-style-scheme-src-' + effectiveScheme);
+				const newAlt = img.getAttribute('data-style-scheme-alt-' + effectiveScheme);
 				if (newSrc && img.src !== newSrc) {
 					img.src = newSrc;
+				}
+				if (newAlt !== null) {
+					img.alt = newAlt;
 				}
 			});
 	};

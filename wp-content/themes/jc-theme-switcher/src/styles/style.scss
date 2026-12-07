@@ -289,6 +289,18 @@ body[data-style-scheme="editorial"] .jc-copy--editorial {
 	text-align: center;
 }
 
+.jc-card__thumb--category,
+.jc-card__thumb--featured {
+	display: block;
+}
+
+// Keep each scheme's distinct Recent Notes selection in sync with live switching.
+@each $scheme in arcade, stripes, editorial {
+	body[data-style-scheme="#{$scheme}"] .jc-card[data-note-schemes]:not([data-note-schemes~="#{$scheme}"]) {
+		display: none;
+	}
+}
+
 .wp-blog-filter__post-image img {
 	border-top-left-radius: 5px;
 	border-top-right-radius: 5px;

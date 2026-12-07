@@ -141,14 +141,65 @@ function jc_16bit_arcade_register_client_post_type() {
 		),
 		'show_in_rest'        => true,
 		'menu_icon'           => 'dashicons-groups',
-		'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+		'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields' ),
 		'publicly_queryable'  => true,
 		'exclude_from_search' => false,
 	);
 
 	register_post_type( 'client', $args );
+
+	register_post_meta(
+		'client',
+		'_jc_client_teaser_image_id',
+		array(
+			'type'              => 'integer',
+			'single'            => true,
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+			'show_in_rest'      => array(
+				'schema' => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
+			),
+			'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
+				return current_user_can( 'edit_post', $post_id );
+			},
+		)
+	);
 }
 add_action( 'init', 'jc_16bit_arcade_register_client_post_type' );
+
+/** Add a separate image picker to the Client document settings. */
+function jc_16bit_arcade_client_teaser_editor_assets() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'client' !== $screen->post_type ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'jc-client-teaser-image',
+		get_theme_file_uri( 'assets/js/client-teaser-image.js' ),
+		array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-core-data', 'wp-i18n' ),
+		jc_16bit_arcade_asset_version( 'assets/js/client-teaser-image.js' ),
+		true
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'jc_16bit_arcade_client_teaser_editor_assets' );
+
+/**
+ * Get homepage teaser markup without changing the client's main featured image.
+ *
+ * @param int $post_id Client post ID.
+ * @return string Image markup, or an empty string when neither image is available.
+ */
+function jc_16bit_arcade_get_client_teaser_image( $post_id ) {
+	$image_id   = (int) get_post_meta( $post_id, '_jc_client_teaser_image_id', true );
+	$attributes = array( 'loading' => 'lazy', 'decoding' => 'async' );
+	$image      = $image_id ? wp_get_attachment_image( $image_id, 'large', false, $attributes ) : '';
+
+	return $image ?: get_the_post_thumbnail( $post_id, 'large', $attributes );
+}
 
 /**
  * Register a References post type for the front-page reference cards.
@@ -219,6 +270,7 @@ function jc_16bit_arcade_render_reference_meta_box( $post ) {
 	$reference_linkedin   = (string) get_post_meta( $post->ID, '_jc_reference_linkedin_url', true );
 	$avatar_arcade_url    = (string) get_post_meta( $post->ID, '_jc_reference_avatar_arcade_url', true );
 	$avatar_stripes_url   = (string) get_post_meta( $post->ID, '_jc_reference_avatar_stripes_url', true );
+	$avatar_editorial_url = (string) get_post_meta( $post->ID, '_jc_reference_avatar_editorial_url', true );
 	$reference_background = (string) get_post_meta( $post->ID, '_jc_reference_avatar_bg', true );
 	?>
 	<p>
@@ -249,6 +301,12 @@ function jc_16bit_arcade_render_reference_meta_box( $post ) {
 	<p>
 		<label for="jc_reference_avatar_stripes_url"><strong><?php esc_html_e( 'Stripes Mode Image URL', 'jc-16bit-arcade' ); ?></strong></label><br />
 		<input type="url" id="jc_reference_avatar_stripes_url" name="jc_reference_avatar_stripes_url" class="widefat" value="<?php echo esc_attr( $avatar_stripes_url ); ?>" />
+	</p>
+
+	<p>
+		<label for="jc_reference_avatar_editorial_url"><strong><?php esc_html_e( 'Editorial Mode Image URL', 'jc-16bit-arcade' ); ?></strong></label><br />
+		<input type="url" id="jc_reference_avatar_editorial_url" name="jc_reference_avatar_editorial_url" class="widefat" value="<?php echo esc_attr( $avatar_editorial_url ); ?>" aria-describedby="jc_reference_avatar_editorial_description" />
+		<span class="description" id="jc_reference_avatar_editorial_description"><?php esc_html_e( 'Optional. Uses the Stripes image when left blank.', 'jc-16bit-arcade' ); ?></span>
 	</p>
 
 	<p>
@@ -307,6 +365,10 @@ function jc_16bit_arcade_save_reference_meta( $post_id ) {
 		),
 		'_jc_reference_avatar_stripes_url' => array(
 			'input'    => 'jc_reference_avatar_stripes_url',
+			'sanitize' => 'esc_url_raw',
+		),
+		'_jc_reference_avatar_editorial_url' => array(
+			'input'    => 'jc_reference_avatar_editorial_url',
 			'sanitize' => 'esc_url_raw',
 		),
 		'_jc_reference_avatar_bg'         => array(
@@ -867,7 +929,7 @@ function jc_16bit_arcade_register_category_teaser_image_fields() {
 					'return_format' => 'id',
 					'preview_size'  => 'medium',
 					'library'       => 'all',
-					'instructions'  => __( 'Optional. Falls back to the Stripes image.', 'jc-16bit-arcade' ),
+					'instructions'  => __( 'Optional. Overrides the bundled Editorial illustration for this category.', 'jc-16bit-arcade' ),
 				),
 			),
 			'location'              => array(
@@ -937,27 +999,36 @@ function jc_16bit_arcade_get_category_teaser_image_url( $term_id, $scheme ) {
 	return $image_url ? $image_url : '';
 }
 
+/** Prefer a small copy of the bundled Editorial art for cards, when available. */
+function jc_16bit_arcade_get_category_art_path( $slug, $scheme, $is_teaser ) {
+	$base = 'assets/img/catagories/';
+	if ( 'editorial' === $scheme ) {
+		$base .= 'editorial-';
+		$slug  = 'artificial-intelligence' === $slug ? 'ai' : $slug;
+		$thumb = $base . $slug . '-teaser.webp';
+		if ( $is_teaser && file_exists( get_theme_file_path( $thumb ) ) ) {
+			return $thumb;
+		}
+	}
+
+	return $base . $slug . '.jpg';
+}
+
 /**
- * Resolve the teaser image URL for a category slug/term under a given style scheme.
+ * Resolve the image URL for a category under a given style scheme.
  *
  * @param WP_Term $primary Category term.
  * @param string  $scheme  Style scheme key ('arcade', 'stripes', or 'editorial').
+ * @param bool    $is_teaser Whether to prefer thumbnail-sized artwork.
  * @return string
  */
-function jc_16bit_arcade_resolve_category_image_url_for_scheme( $primary, $scheme ) {
+function jc_16bit_arcade_resolve_category_image_url_for_scheme( $primary, $scheme, $is_teaser = true ) {
 	$custom_url = jc_16bit_arcade_get_category_teaser_image_url( (int) $primary->term_id, $scheme );
-
-	// Editorial has no artwork of its own yet, so borrow the Stripes image before the shared default.
-	if ( ! $custom_url && 'editorial' === $scheme ) {
-		$custom_url = jc_16bit_arcade_get_category_teaser_image_url( (int) $primary->term_id, 'stripes' );
-	}
-
 	if ( $custom_url ) {
 		return $custom_url;
 	}
 
-	$slug          = sanitize_title( $primary->slug );
-	$relative_path = 'assets/img/catagories/' . $slug . '.jpg';
+	$relative_path = jc_16bit_arcade_get_category_art_path( sanitize_title( $primary->slug ), $scheme, $is_teaser );
 	$absolute_path = get_theme_file_path( $relative_path );
 
 	if ( ! file_exists( $absolute_path ) ) {
@@ -968,71 +1039,123 @@ function jc_16bit_arcade_resolve_category_image_url_for_scheme( $primary, $schem
 }
 
 /**
- * Get the category image for a post based on its first category.
+ * List the category artwork a post may use in one scheme, in preference order.
+ * Editorial offers every matching category in random order. Arcade and Stripes
+ * lead with their first-category art or Tools fallback, followed by any other
+ * categories with art of their own.
  *
- * Falls back to tools.jpg when the category is uncategorized or has no image.
- * Returns URLs for every style scheme so the front end can swap images
- * instantly (without a page reload) when the style switcher is used.
- *
- * @param int $post_id Post ID.
- * @return array{slug:string,label:string,url:string,urls:array<string,string>}
+ * @param WP_Term[] $categories Assigned categories.
+ * @param string    $scheme     Style scheme.
+ * @param bool      $is_teaser  Whether to prefer thumbnail-sized artwork.
+ * @return array<int,array{slug:string,label:string,url:string}>
  */
-function jc_16bit_arcade_get_post_category_image( $post_id = 0 ) {
-	$post_id        = $post_id ? (int) $post_id : get_the_ID();
-	$categories     = get_the_category( $post_id );
-	$fallback_slug  = 'tools';
-	$fallback_url   = get_theme_file_uri( 'assets/img/catagories/tools.jpg' );
-	$style_schemes  = jc_16bit_arcade_style_schemes();
-	$fallback       = array(
-		'slug'  => $fallback_slug,
-		'label' => __( 'Tools', 'jc-16bit-arcade' ),
+function jc_16bit_arcade_get_category_image_options( $categories, $scheme, $is_teaser = true ) {
+	$editorial = 'editorial' === $scheme;
+	if ( $editorial ) {
+		shuffle( $categories );
+	}
+
+	$fallback_url = get_theme_file_uri( jc_16bit_arcade_get_category_art_path( $editorial ? 'uncatagorized' : 'tools', $scheme, $is_teaser ) );
+	$fallback     = array(
+		'slug'  => $editorial ? 'uncategorized' : 'tools',
+		'label' => $editorial ? __( 'Uncategorized', 'jc-16bit-arcade' ) : __( 'Tools', 'jc-16bit-arcade' ),
 		'url'   => $fallback_url,
-		'urls'  => array_fill_keys( $style_schemes, $fallback_url ),
 	);
+	$options      = array();
+	foreach ( array_values( $categories ) as $index => $category ) {
+		$slug    = sanitize_title( $category->slug );
+		$skipped = 'uncategorized' === $slug || ( $editorial && 'uncatagorized' === $slug );
+		$url     = $skipped ? '' : jc_16bit_arcade_resolve_category_image_url_for_scheme( $category, $scheme, $is_teaser );
 
-	if ( empty( $categories ) || is_wp_error( $categories ) ) {
-		return $fallback;
+		if ( $url ) {
+			$options[] = array(
+				'slug'  => $slug,
+				'label' => $category->name,
+				'url'   => $url,
+			);
+		} elseif ( ! $editorial && 0 === $index ) {
+			$options[] = $skipped ? $fallback : array(
+				'slug'  => $slug,
+				'label' => $category->name,
+				'url'   => $fallback_url,
+			);
+		}
 	}
 
-	$primary = $categories[0];
-	$slug    = sanitize_title( $primary->slug );
-
-	if ( 'uncategorized' === $slug ) {
-		return $fallback;
-	}
-
-	$urls = array();
-
-	foreach ( $style_schemes as $scheme ) {
-		$scheme_url    = jc_16bit_arcade_resolve_category_image_url_for_scheme( $primary, $scheme );
-		$urls[ $scheme ] = $scheme_url ? $scheme_url : $fallback_url;
-	}
-
-	$style_scheme = jc_16bit_arcade_get_style_scheme();
-
-	return array(
-		'slug'  => $slug,
-		'label' => $primary->name,
-		'url'   => $urls[ $style_scheme ],
-		'urls'  => $urls,
-	);
+	return $options ? $options : array( $fallback );
 }
 
 /**
- * Render the category image for a post card.
+ * Get the active image plus the alternatives for live scheme switching.
  *
- * @param int $post_id Post ID.
+ * Each scheme prefers an image not in `$used`. `unused_schemes` tells the
+ * caller which schemes can show this post without repeating artwork.
+ * The caller records the chosen URLs only for schemes that include the post.
+ *
+ * @param int                          $post_id   Post ID.
+ * @param bool                         $is_teaser Whether to prefer thumbnail-sized artwork.
+ * @param array<string,string[]>       $used      Image URLs already shown, keyed by scheme.
+ * @return array{slug:string,label:string,url:string,urls:array<string,string>,labels:array<string,string>,unused_schemes:string[]}
  */
-function jc_16bit_arcade_render_post_card_image( $post_id = 0 ) {
-	$image = jc_16bit_arcade_get_post_category_image( $post_id );
+function jc_16bit_arcade_get_post_category_image( $post_id = 0, $is_teaser = true, $used = array() ) {
+	$categories     = get_the_category( $post_id ?: get_the_ID() );
+	$active         = jc_16bit_arcade_get_style_scheme();
+	$images         = array();
+	$unused_schemes = array();
+	foreach ( jc_16bit_arcade_style_schemes() as $scheme ) {
+		$options = jc_16bit_arcade_get_category_image_options( $categories, $scheme, $is_teaser );
+		$shown   = isset( $used[ $scheme ] ) ? $used[ $scheme ] : array();
+		$unused  = array_values(
+			array_filter(
+				$options,
+				function ( $option ) use ( $shown ) {
+					return ! in_array( $option['url'], $shown, true );
+				}
+			)
+		);
 
-	echo '<div class="jc-card__thumb jc-card__thumb--' . esc_attr( $image['slug'] ) . '">';
-	echo '<img src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $image['label'] ) . '" loading="lazy" decoding="async"';
+		if ( $unused ) {
+			$unused_schemes[] = $scheme;
+		}
+
+		$images[ $scheme ] = $unused ? $unused[0] : $options[0];
+	}
+
+	$image                   = $images[ $active ];
+	$image['urls']           = wp_list_pluck( $images, 'url' );
+	$image['labels']         = wp_list_pluck( $images, 'label' );
+	$image['unused_schemes'] = $unused_schemes;
+	return $image;
+}
+
+/** Render a category illustration with its scheme-specific sources and text alternatives. */
+function jc_16bit_arcade_render_category_image( $image, $is_hero = false ) {
+	echo '<img src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $image['label'] ) . '" decoding="async"';
+	echo $is_hero ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
 	foreach ( $image['urls'] as $scheme => $url ) {
 		echo ' data-style-scheme-src-' . esc_attr( $scheme ) . '="' . esc_url( $url ) . '"';
+		echo ' data-style-scheme-alt-' . esc_attr( $scheme ) . '="' . esc_attr( $image['labels'][ $scheme ] ) . '"';
 	}
 	echo ' />';
-	echo '</div>';
+}
+
+/**
+ * Render the category image as a link to the post.
+ *
+ * @param int        $post_id Post ID.
+ * @param array|null $image   Optional image already chosen for this post.
+ */
+function jc_16bit_arcade_render_post_card_image( $post_id = 0, $image = null ) {
+	$image = $image ?: jc_16bit_arcade_get_post_category_image( $post_id );
+
+	printf(
+		'<a class="jc-card__thumb jc-card__thumb--category jc-card__thumb--%s" href="%s" aria-label="%s">',
+		esc_attr( $image['slug'] ),
+		esc_url( get_permalink( $post_id ) ),
+		esc_attr( wp_strip_all_tags( get_the_title( $post_id ) ) )
+	);
+	jc_16bit_arcade_render_category_image( $image );
+	echo '</a>';
 }
 
 /**
@@ -1041,14 +1164,10 @@ function jc_16bit_arcade_render_post_card_image( $post_id = 0 ) {
  * @param int $post_id Post ID.
  */
 function jc_16bit_arcade_render_single_post_hero( $post_id = 0 ) {
-	$image = jc_16bit_arcade_get_post_category_image( $post_id );
+	$image = jc_16bit_arcade_get_post_category_image( $post_id, false );
 
 	echo '<figure class="jc-single-post__hero jc-single-post__hero--' . esc_attr( $image['slug'] ) . '">';
-	echo '<img src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $image['label'] ) . '" loading="eager" fetchpriority="high" decoding="async"';
-	foreach ( $image['urls'] as $scheme => $url ) {
-		echo ' data-style-scheme-src-' . esc_attr( $scheme ) . '="' . esc_url( $url ) . '"';
-	}
-	echo ' />';
+	jc_16bit_arcade_render_category_image( $image, true );
 	echo '</figure>';
 }
 

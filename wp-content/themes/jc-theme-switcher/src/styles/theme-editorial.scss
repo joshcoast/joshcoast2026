@@ -1,5 +1,5 @@
 /* Editorial mode: quiet, typographic, and professional.
-   Serif display type, a sans reading face, mono labels, hairline rules, and one blue accent.
+   Serif display type, a sans reading face, mono labels, hairline rules, and one red-orange accent.
    Every colour comes from the tokens below, so the dark palette is a token swap. */
 
 body[data-style-scheme="editorial"] {
@@ -11,9 +11,9 @@ body[data-style-scheme="editorial"] {
 	--ed-ink: #0e1626;
 	--ed-ink-2: #3f4b61;
 	--ed-ink-3: #5b677d;
-	--ed-accent: #1640ca;
-	--ed-accent-strong: #0f2f9c;
-	--ed-accent-wash: #e7ebf7;
+	--ed-accent: #ca3a16;
+	--ed-accent-strong: #9e2d11;
+	--ed-accent-wash: #faebe8;
 	--ed-on-accent: #fff;
 	--ed-topbar-bg: rgba(247, 248, 250, 0.88);
 	--ed-shadow: 0 1px 2px rgba(14, 22, 38, 0.06), 0 8px 24px rgba(14, 22, 38, 0.08);
@@ -73,9 +73,9 @@ body[data-style-scheme="editorial"] {
 		--ed-ink: #e7ebf3;
 		--ed-ink-2: #aab4c6;
 		--ed-ink-3: #8792a7;
-		--ed-accent: #8ca8ff;
-		--ed-accent-strong: #b3c5ff;
-		--ed-accent-wash: #1b2336;
+		--ed-accent: #ff8a66;
+		--ed-accent-strong: #ffb39c;
+		--ed-accent-wash: #292024;
 		--ed-on-accent: #0c111b;
 		--ed-topbar-bg: rgba(12, 17, 27, 0.86);
 		--ed-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -200,20 +200,39 @@ body[data-style-scheme="editorial"] {
 		text-decoration: none;
 	}
 
-	/* Monogram mark. */
-	.jc-topbar__branding a::before {
-		content: "JC";
+	/* The illustrated face as the masthead mark. */
+	.jc-topbar__mark {
 		display: inline-grid;
 		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: var(--ed-radius);
-		background: var(--ed-ink);
-		color: var(--ed-paper);
-		font-family: var(--ed-font-mono);
-		font-size: 0.6875rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
+		flex: none;
+		width: 3.25rem;
+		height: 3.25rem;
+		border: 1px solid var(--ed-rule);
+		border-radius: 50%;
+		background: var(--ed-surface);
+		color: var(--ed-ink);
+		transition: border-color var(--ed-dur) var(--ed-ease);
+	}
+
+	.jc-topbar__mark svg {
+		display: block;
+		width: 2.3125rem;
+		height: auto;
+		fill: currentColor;
+		transform-origin: 50% 80%;
+		transition: transform 240ms var(--ed-ease);
+	}
+
+	.jc-topbar__branding a:hover .jc-topbar__mark,
+	.jc-topbar__branding a:focus-visible .jc-topbar__mark {
+		border-color: var(--ed-ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.jc-topbar__branding a:hover .jc-topbar__mark svg,
+		.jc-topbar__branding a:focus-visible .jc-topbar__mark svg {
+			transform: rotate(-8deg);
+		}
 	}
 
 	.jc-topbar__nav ul {
@@ -489,6 +508,14 @@ body[data-style-scheme="editorial"] {
 		grid-area: intro;
 	}
 
+	.jc-hero__portrait {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
 	.jc-hero__subtitle {
 		margin: clamp(0.75rem, 0.4rem + 1.5vw, 1.75rem) 0 0;
 		padding-bottom: clamp(1rem, 0.65rem + 1.5vw, 2.25rem);
@@ -544,18 +571,60 @@ body[data-style-scheme="editorial"] {
 		line-height: 1.45;
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 640px) {
 		.jc-hero {
 			grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
 			grid-template-areas:
-				"title title"
-				"intro facts"
-				"cta facts";
+				"title portrait"
+				"subtitle portrait"
+				"lead lead"
+				"body body"
+				"cta cta"
+				"facts facts";
 		}
 
-		/* Line the facts up with the lead paragraph, below the subtitle rule. */
+		.jc-hero__intro {
+			display: contents;
+		}
+
+		.jc-hero__title {
+			align-self: end;
+		}
+
+		.jc-hero__subtitle {
+			grid-area: subtitle;
+			align-self: stretch;
+		}
+
+		.jc-hero__portrait {
+			grid-area: portrait;
+			align-self: end;
+			border-bottom: 2px solid var(--ed-ink);
+		}
+
+		.jc-hero__lead {
+			grid-area: lead;
+		}
+
+		.jc-hero__body {
+			grid-area: body;
+		}
+	}
+
+	@media (min-width: 900px) {
+		.jc-hero {
+			grid-template-areas:
+				"title portrait"
+				"subtitle portrait"
+				"lead facts"
+				"body facts"
+				"cta facts";
+			grid-template-rows: auto auto auto auto 1fr;
+		}
+
+		/* Pull the facts' top rule up onto the subtitle's bottom rule (both 2px). */
 		.jc-hero__facts {
-			margin-top: calc(clamp(0.75rem, 0.4rem + 1.5vw, 1.75rem) + clamp(1rem, 0.65rem + 1.5vw, 2.25rem) + 1.2rem + clamp(1.25rem, 0.9rem + 2vw, 2.5rem));
+			margin-top: -2px;
 		}
 	}
 
@@ -742,7 +811,7 @@ body[data-style-scheme="editorial"] {
 	}
 
 	.jc-reference__swap {
-		width: 4.5rem;
+		width: 100%;
 		aspect-ratio: 1;
 		overflow: hidden;
 		border-radius: 50%;
@@ -757,7 +826,8 @@ body[data-style-scheme="editorial"] {
 		object-fit: cover;
 	}
 
-	.jc-reference__avatar--arcade {
+	.jc-reference__avatar--arcade,
+	.jc-reference__avatar--stripes {
 		display: none;
 	}
 
@@ -781,6 +851,11 @@ body[data-style-scheme="editorial"] {
 		letter-spacing: var(--ed-track-label);
 		word-spacing: var(--ed-word-label);
 		text-transform: uppercase;
+	}
+
+	.jc-reference:hover figcaption::after,
+	.jc-reference[aria-expanded="true"] figcaption::after {
+		color: var(--ed-accent-strong);
 	}
 
 	.jc-reference .jc-reference__bubble {
@@ -1290,6 +1365,11 @@ body[data-style-scheme="editorial"] {
 		color: var(--ed-accent);
 	}
 
+	/* The accent is just under AA on --ed-surface, so the hover background gets the strong shade. */
+	.jc-project-nav__item:hover .jc-project-nav__eyebrow {
+		color: var(--ed-accent-strong);
+	}
+
 	.jc-project-nav__title {
 		font-family: var(--ed-font-serif);
 		font-size: 1.125rem;
@@ -1470,7 +1550,7 @@ body[data-style-scheme="editorial"] {
 	.wp-blog-filter__button[aria-pressed="true"],
 	.wp-blog-filter__button.active,
 	.wp-blog-filter__button.is-active,
-	.wp-blog-filter__button--active {
+	.wp-blog-filter__button.wp-blog-filter__button--active {
 		border-color: var(--ed-ink);
 		background: var(--ed-ink);
 		color: var(--ed-paper);
@@ -1512,7 +1592,6 @@ body[data-style-scheme="editorial"] {
 	}
 
 	.wp-blog-filter__post-image {
-		aspect-ratio: 16 / 10;
 		margin-bottom: 1.125rem;
 		overflow: hidden;
 		border: 1px solid var(--ed-rule);
@@ -1527,6 +1606,12 @@ body[data-style-scheme="editorial"] {
 		object-fit: cover;
 		border-radius: 0;
 		transition: transform 400ms var(--ed-ease);
+	}
+
+	.jc-card__thumb--category,
+	.wp-blog-filter__post-image {
+		width: 100%;
+		aspect-ratio: 16 / 9;
 	}
 
 	.wp-blog-filter__post-card:hover .wp-blog-filter__post-image img {
@@ -1625,6 +1710,31 @@ body[data-style-scheme="editorial"] {
 
 	.jc-footer p {
 		margin: 0;
+	}
+
+	.jc-footer__tagline-copy--editorial {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.jc-footer__mark {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		border: 1px solid var(--ed-rule);
+		border-radius: 50%;
+		background: var(--ed-surface);
+		color: var(--ed-ink);
+	}
+
+	.jc-footer__mark svg {
+		display: block;
+		width: 1.0625rem;
+		height: auto;
+		fill: currentColor;
 	}
 
 	/* ---------- Responsive ---------- */

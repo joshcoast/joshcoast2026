@@ -545,7 +545,8 @@ add_action( 'wp_ajax_nopriv_filter_posts', 'wp_blog_filter_ajax_handler' );
 /**
  * Resolve the category image for blog filter cards.
  *
- * Uses the first category image from the active theme and falls back to tools.jpg.
+ * Uses the active theme's category artwork when supported. Other themes
+ * use the first category image and fall back to tools.jpg.
  *
  * @param int $post_id Post ID.
  * @return array{slug:string,label:string,url:string}
@@ -628,8 +629,12 @@ function wp_blog_filter_render_post() {
 	?>
 	<article class="wp-blog-filter__post-card">
 		<div class="wp-blog-filter__post-image wp-blog-filter__post-image--<?php echo esc_attr( $image['slug'] ); ?>">
-			<a href="<?php the_permalink(); ?>">
-				<img src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( $image['label'] ); ?>" loading="lazy" decoding="async" />
+			<a href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>">
+				<?php if ( function_exists( 'jc_16bit_arcade_render_category_image' ) ) : ?>
+					<?php jc_16bit_arcade_render_category_image( $image ); ?>
+				<?php else : ?>
+					<img src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( $image['label'] ); ?>" loading="lazy" decoding="async" />
+				<?php endif; ?>
 			</a>
 		</div>
 
