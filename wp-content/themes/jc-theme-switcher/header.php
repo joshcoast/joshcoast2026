@@ -23,6 +23,9 @@ $style_scheme = jc_16bit_arcade_get_style_scheme();
 	<div class="jc-wrap jc-topbar__inner">
 		<div class="jc-topbar__branding">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<span class="jc-topbar__mark jc-copy--editorial" aria-hidden="true">
+					<?php get_template_part( 'template-parts/brand-mark' ); ?>
+				</span>
 				<span class="jc-copy--playful"><?php bloginfo( 'name' ); ?></span><span class="jc-copy--editorial">Josh Coast</span>
 			</a>
 		</div>

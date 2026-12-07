@@ -51,6 +51,11 @@ $skill_stats = array(
 	<h1 class="jc-hero__title" data-text="<?php echo esc_attr( get_bloginfo( 'description' ) ); ?>"><span class="jc-copy--playful"><?php bloginfo( 'description' ); ?></span><span class="jc-copy--editorial">Josh Coast</span></h1>
 	<div class="jc-hero__intro jc-copy--editorial">
 		<p class="jc-hero__subtitle">WordPress engineer, front-end developer, designer at heart</p>
+		<img class="jc-hero__portrait"
+			src="<?php echo esc_url( get_theme_file_uri( 'assets/img/hero-editorial-portrait.webp' ) ); ?>"
+			alt="<?php esc_attr_e( 'Illustrated portrait of Josh Coast holding a pen and pencil inside a circular brass frame.', 'jc-16bit-arcade' ); ?>"
+			width="1024" height="1024"
+			loading="<?php echo 'editorial' === jc_16bit_arcade_get_style_scheme() ? 'eager' : 'lazy'; ?>" />
 		<p class="jc-hero__lead">I design and build WordPress platforms that hold up at enterprise scale: custom blocks, themes, and the integrations that connect them.</p>
 		<p class="jc-hero__body">I&rsquo;m a Senior Applications Developer at Janus Henderson Investors, where I build and scale multi-site WordPress solutions for global teams. Before that I spent ten years at Culture Foundry shipping client work across WordPress, Drupal, Craft and more. I trained as a designer first, which is why the details still matter to me.</p>
 	</div>
@@ -182,6 +187,7 @@ $skill_stats = array(
 				$linkedin_url     = (string) get_post_meta( $reference_id, '_jc_reference_linkedin_url', true );
 				$avatar_arcade_url = (string) get_post_meta( $reference_id, '_jc_reference_avatar_arcade_url', true );
 				$avatar_stripes_url = (string) get_post_meta( $reference_id, '_jc_reference_avatar_stripes_url', true );
+				$avatar_editorial_url = (string) get_post_meta( $reference_id, '_jc_reference_avatar_editorial_url', true );
 				$reference_bg     = (string) get_post_meta( $reference_id, '_jc_reference_avatar_bg', true );
 
 				if ( '' === $reference_name ) {
@@ -222,6 +228,10 @@ $skill_stats = array(
 					$avatar_stripes_url = get_theme_file_uri( 'assets/img/person-1.svg' );
 				}
 
+				if ( '' === $avatar_editorial_url ) {
+					$avatar_editorial_url = $avatar_stripes_url;
+				}
+
 				$bub_id = 'ref-bubble-' . $reference_id;
 				?>
 		<figure
@@ -236,6 +246,7 @@ $skill_stats = array(
 			<div class="jc-reference__swap" aria-hidden="true">
 				<img class="jc-reference__avatar jc-reference__avatar--arcade" src="<?php echo esc_url( $avatar_arcade_url ); ?>" alt="" loading="lazy" decoding="async" />
 				<img class="jc-reference__avatar jc-reference__avatar--stripes" src="<?php echo esc_url( $avatar_stripes_url ); ?>" alt="" loading="lazy" decoding="async" />
+				<img class="jc-reference__avatar jc-reference__avatar--editorial" src="<?php echo esc_url( $avatar_editorial_url ); ?>" alt="" loading="lazy" decoding="async" />
 			</div>
 			<figcaption><?php echo esc_html( $reference_name ); ?></figcaption>
 
@@ -432,19 +443,33 @@ $skill_stats = array(
 		<h2 class="jc-section-title"><span class="jc-copy--playful">JOSH's NOTES</span><span class="jc-copy--editorial">Recent notes</span></h2>
 		<div class="jc-card-list">
 			<?php
+			// Read a few extra notes so repeated artwork can be skipped.
 			$recent_posts = new WP_Query(
 				array(
 					'post_type'      => 'post',
-					'posts_per_page' => 3,
+					'posts_per_page' => 12,
+					'no_found_rows'  => true,
 				)
 			);
+			$recent_art = array_fill_keys( jc_16bit_arcade_style_schemes(), array() );
 
 			if ( $recent_posts->have_posts() ) :
-				while ( $recent_posts->have_posts() ) :
+				while ( $recent_posts->have_posts() && min( array_map( 'count', $recent_art ) ) < 3 ) :
 					$recent_posts->the_post();
+					$recent_image   = jc_16bit_arcade_get_post_category_image( 0, true, $recent_art );
+					$recent_schemes = array();
+					foreach ( $recent_image['unused_schemes'] as $scheme ) {
+						if ( count( $recent_art[ $scheme ] ) < 3 ) {
+							$recent_schemes[]        = $scheme;
+							$recent_art[ $scheme ][] = $recent_image['urls'][ $scheme ];
+						}
+					}
+					if ( ! $recent_schemes ) {
+						continue;
+					}
 					?>
-					<article <?php post_class( 'jc-card' ); ?>>
-						<?php jc_16bit_arcade_render_post_card_image(); ?>
+					<article <?php post_class( 'jc-card' ); ?> data-note-schemes="<?php echo esc_attr( implode( ' ', $recent_schemes ) ); ?>">
+						<?php jc_16bit_arcade_render_post_card_image( 0, $recent_image ); ?>
 						<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 						<p class="jc-meta"><?php echo esc_html( get_the_date() ); ?> · <?php the_author(); ?></p>
 						<?php jc_16bit_arcade_render_category_icons(); ?>
