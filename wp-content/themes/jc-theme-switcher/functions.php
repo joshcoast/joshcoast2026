@@ -141,14 +141,65 @@ function jc_16bit_arcade_register_client_post_type() {
 		),
 		'show_in_rest'        => true,
 		'menu_icon'           => 'dashicons-groups',
-		'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+		'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields' ),
 		'publicly_queryable'  => true,
 		'exclude_from_search' => false,
 	);
 
 	register_post_type( 'client', $args );
+
+	register_post_meta(
+		'client',
+		'_jc_client_teaser_image_id',
+		array(
+			'type'              => 'integer',
+			'single'            => true,
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+			'show_in_rest'      => array(
+				'schema' => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
+			),
+			'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
+				return current_user_can( 'edit_post', $post_id );
+			},
+		)
+	);
 }
 add_action( 'init', 'jc_16bit_arcade_register_client_post_type' );
+
+/** Add a separate image picker to the Client document settings. */
+function jc_16bit_arcade_client_teaser_editor_assets() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'client' !== $screen->post_type ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'jc-client-teaser-image',
+		get_theme_file_uri( 'assets/js/client-teaser-image.js' ),
+		array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-core-data', 'wp-i18n' ),
+		jc_16bit_arcade_asset_version( 'assets/js/client-teaser-image.js' ),
+		true
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'jc_16bit_arcade_client_teaser_editor_assets' );
+
+/**
+ * Get homepage teaser markup without changing the client's main featured image.
+ *
+ * @param int $post_id Client post ID.
+ * @return string Image markup, or an empty string when neither image is available.
+ */
+function jc_16bit_arcade_get_client_teaser_image( $post_id ) {
+	$image_id   = (int) get_post_meta( $post_id, '_jc_client_teaser_image_id', true );
+	$attributes = array( 'loading' => 'lazy', 'decoding' => 'async' );
+	$image      = $image_id ? wp_get_attachment_image( $image_id, 'large', false, $attributes ) : '';
+
+	return $image ?: get_the_post_thumbnail( $post_id, 'large', $attributes );
+}
 
 /**
  * Register a References post type for the front-page reference cards.

@@ -114,20 +114,13 @@ $skill_stats = array(
 			<?php
 			while ( $featured_projects_query->have_posts() ) :
 				$featured_projects_query->the_post();
+				$client_teaser_image = jc_16bit_arcade_get_client_teaser_image( get_the_ID() );
 				?>
 				<article <?php post_class( 'jc-showcase__card' ); ?>>
-					<?php if ( 'client' === get_post_type() && has_post_thumbnail() ) : ?>
-						<div class="jc-card__thumb jc-card__thumb--featured">
-							<?php
-							the_post_thumbnail(
-								'large',
-								array(
-									'loading'  => 'lazy',
-									'decoding' => 'async',
-								)
-							);
-							?>
-						</div>
+					<?php if ( $client_teaser_image ) : ?>
+						<a class="jc-card__thumb jc-card__thumb--featured" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>">
+							<?php echo $client_teaser_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</a>
 					<?php else : ?>
 						<?php jc_16bit_arcade_render_post_card_image(); ?>
 					<?php endif; ?>
