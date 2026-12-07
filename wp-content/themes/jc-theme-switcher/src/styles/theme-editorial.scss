@@ -1220,7 +1220,7 @@ body[data-style-scheme="editorial"] {
 
 	.entry-content th,
 	.entry-content td {
-		padding: 0.625rem 0.75rem 0.625rem 0;
+		padding: 0.75rem clamp(0.5rem, 2vw, 1rem);
 		border-bottom: 1px solid var(--ed-rule);
 		text-align: left;
 	}
