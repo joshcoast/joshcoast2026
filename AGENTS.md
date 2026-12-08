@@ -50,6 +50,10 @@ Packages with a `package.json` build via `npm run build` from their own director
 - Pushing `main` deploys to the live site. Don't push without the user's go-ahead.
 - Credentials live in GitHub Actions secrets. Never put credentials in this repo or in instruction files.
 
+## AI Agent Evals
+
+`docs/ai/evals/` holds eval tasks for the custom agents in `.github/agents/` and for the default agent (see its README). It isn't deployed. When you change an agent, instruction, or skill file, or this file, say which eval folders should be rerun.
+
 ## Key Commands
 
 | Task | Command |
@@ -58,9 +62,10 @@ Packages with a `package.json` build via `npm run build` from their own director
 | DB health check | `wp db check` |
 | List posts | `wp post list` |
 | WordPress version | `wp core version` |
+| Start an agent eval run | `docs/ai/evals/bin/eval-run.sh start <task.md> [run]` |
 
 ## Gotchas
 
 - Only `wp-content/` custom code is tracked. Do not add core files to git.
-- Never run `npx wp-scripts lint-js --fix <path>`. It ignores the path and reformats the whole project. Use `npx prettier --write <file>` instead.
+- Never run `npx wp-scripts lint-js --fix <path>`. It ignores the path and reformats the whole project. This repo has no shared Prettier config; don't run `npx prettier --write` on a file without checking its package's formatter configuration and reviewing the diff. For files without a configured formatter, make only the requested, targeted formatting edits.
 - After changing SCSS in `jc-theme-switcher`, rebuild (`npm run build`); the site loads the compiled `.min.css` files.

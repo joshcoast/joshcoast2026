@@ -31,14 +31,14 @@ applyTo:
 
 ## jc-theme-switcher style mode switcher
 - This repo currently standardizes on one active custom theme: `jc-theme-switcher`.
-- Valid style schemes are `arcade` and `stripes`.
+- Valid style schemes are `arcade`, `stripes`, and `editorial`.
 - Legacy `neon` should be treated as `stripes`.
-- Default scheme is `stripes`.
+- Default scheme is `editorial`.
 
 - Data flow:
-  - Server resolves initial scheme in `jc_16bit_arcade_get_style_scheme()` in [functions.php](../../themes/jc-theme-switcher/functions.php).
-  - Header outputs body `data-style-scheme` and switcher buttons in [header.php](../../themes/jc-theme-switcher/header.php).
-  - Client updates active mode and persistence in `applyStyleScheme()` in [theme.js](../../themes/jc-theme-switcher/assets/js/theme.js).
+  - Server resolves initial scheme in `jc_16bit_arcade_get_style_scheme()` in [functions.php](../../wp-content/themes/jc-theme-switcher/functions.php).
+  - Header outputs body `data-style-scheme` and switcher buttons in [header.php](../../wp-content/themes/jc-theme-switcher/header.php).
+  - Client updates active mode and persistence in `applyStyleScheme()` in [theme.js](../../wp-content/themes/jc-theme-switcher/assets/js/theme.js).
 
 - Persistence contract:
   - Cookie key is `jc_style_scheme`.
@@ -48,6 +48,7 @@ applyTo:
   - Keep mode-specific rules scoped under body scheme selectors:
     - `body[data-style-scheme="arcade"]`
     - `body[data-style-scheme="stripes"]`
+    - `body[data-style-scheme="editorial"]`
   - Keep switcher control class contract intact:
     - `.jc-theme-switcher`
     - `.jc-theme-switcher__button`
