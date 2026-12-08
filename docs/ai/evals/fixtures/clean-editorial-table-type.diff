@@ -1,0 +1,18 @@
+--- a/wp-content/themes/jc-theme-switcher/src/styles/theme-editorial.scss
++++ b/wp-content/themes/jc-theme-switcher/src/styles/theme-editorial.scss
+@@ -1225,6 +1225,15 @@
+ 		text-align: left;
+ 	}
+ 
++	.entry-content th {
++		font-weight: 600;
++		vertical-align: bottom;
++	}
++
++	.entry-content td {
++		font-variant-numeric: tabular-nums;
++	}
++
+ 	.entry-content :not(pre) > code {
+ 		padding: 0.1em 0.35em;
+ 		border: 1px solid var(--ed-rule);

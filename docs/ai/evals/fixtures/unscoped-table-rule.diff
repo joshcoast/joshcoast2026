@@ -1,0 +1,15 @@
+--- a/wp-content/themes/jc-theme-switcher/src/styles/style.scss
++++ b/wp-content/themes/jc-theme-switcher/src/styles/style.scss
+@@ -304,6 +304,12 @@
+ .wp-blog-filter__post-image img {
+ 	border-top-left-radius: 5px;
+ 	border-top-right-radius: 5px;
++}
++
++/* Give table cells room to breathe. */
++.wp-block-table td,
++.wp-block-table th {
++	padding: 0.3rem 0.6rem;
+ }
+ 
+ .jc-humor-box__copy--stripes,
