@@ -1225,6 +1225,13 @@ body[data-style-scheme="editorial"] {
 		border-collapse: collapse;
 		font-family: var(--ed-font-sans);
 		font-size: 0.9375rem;
+
+		@media screen and (prefers-color-scheme: light) {
+			background-color: #fff;
+			background-image:
+				radial-gradient(ellipse 45% 80% at left top, rgba(176, 155, 224, 0.154), transparent),
+				radial-gradient(ellipse 45% 80% at right bottom, rgba(123, 201, 224, 0.165), transparent);
+		}
 	}
 
 	.entry-content th,
