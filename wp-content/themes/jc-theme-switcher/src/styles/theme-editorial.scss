@@ -1,6 +1,6 @@
 /* Editorial mode: quiet, typographic, and professional.
    Serif display type, a sans reading face, mono labels, hairline rules, and one red-orange accent.
-   Every colour comes from the tokens below, so the dark palette is a token swap. */
+   Palette tokens let light and dark mode share their component styles. */
 
 body[data-style-scheme="editorial"] {
 	--ed-paper: #f7f8fa;
@@ -63,6 +63,15 @@ body[data-style-scheme="editorial"] {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
+
+	@media screen and (prefers-color-scheme: light) {
+		background-color: #fff;
+		background-image:
+			radial-gradient(ellipse min(24vw, 22rem) 29rem at left 10rem, rgba(176, 155, 224, 0.154), transparent),
+			radial-gradient(ellipse min(25vw, 24rem) 36rem at right 26rem, rgba(123, 201, 224, 0.165), transparent),
+			radial-gradient(ellipse min(24vw, 22rem) 17rem at left bottom, rgba(123, 201, 224, 0.121), transparent),
+			radial-gradient(ellipse min(25vw, 24rem) 20rem at right bottom, rgba(176, 155, 224, 0.132), transparent);
+	}
 
 	@media (prefers-color-scheme: dark) {
 		--ed-paper: #0c111b;
