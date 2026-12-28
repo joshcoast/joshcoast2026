@@ -148,18 +148,7 @@ $skill_stats = array(
 	</section>
 
 	<?php
-	$references_query = new WP_Query(
-		array(
-			'post_type'      => 'jc_reference',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'orderby'        => array(
-				'menu_order' => 'ASC',
-				'date'       => 'ASC',
-			),
-			'no_found_rows'  => true,
-		)
-	);
+	$references_query = jc_16bit_arcade_query_references();
 
 	$reference_count = $references_query->have_posts() ? (int) $references_query->post_count : 0;
 	?>

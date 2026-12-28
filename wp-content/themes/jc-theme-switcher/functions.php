@@ -241,6 +241,8 @@ function jc_16bit_arcade_register_reference_post_type() {
 }
 add_action( 'init', 'jc_16bit_arcade_register_reference_post_type' );
 
+require_once __DIR__ . '/inc/reference-order.php';
+
 /**
  * Add custom fields for reference cards.
  */
