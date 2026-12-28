@@ -1,0 +1,137 @@
+.editorial-adjacent {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	gap: 1rem;
+	padding-top: clamp(2rem, 4vw, 3rem);
+	border-top: 1px solid var(--wp--preset--color--rule);
+}
+
+.editorial-adjacent__item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem;
+	overflow: hidden;
+	border: 1px solid var(--wp--preset--color--rule-strong);
+	border-radius: var(--wp--custom--radius);
+	background: var(--wp--preset--color--paper);
+	color: var(--wp--preset--color--ink);
+	text-decoration: none;
+	transition: border-color var(--wp--custom--duration) var(--wp--custom--ease), background-color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.editorial-adjacent__item:hover,
+.editorial-adjacent__item:focus-visible {
+	border-color: var(--wp--preset--color--ink);
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+}
+
+.editorial-adjacent__item--next {
+	flex-direction: row-reverse;
+	text-align: right;
+}
+
+.editorial-adjacent__media {
+	display: block;
+	flex: none;
+	width: 5.5rem;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-radius: var(--wp--custom--radius);
+	background: var(--wp--preset--color--surface-2);
+}
+
+.editorial-adjacent__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 420ms var(--wp--custom--ease);
+}
+
+.editorial-adjacent__item:hover .editorial-adjacent__media img {
+	transform: scale(1.08);
+}
+
+.editorial-adjacent__copy {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.editorial-adjacent__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--wp--preset--color--accent);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--label);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* The accent is just under AA on the surface color, so hover uses the strong shade. */
+.editorial-adjacent__item:hover .editorial-adjacent__eyebrow {
+	color: var(--wp--preset--color--accent-strong);
+}
+
+.editorial-adjacent__item--next .editorial-adjacent__eyebrow {
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+}
+
+.editorial-adjacent__arrow {
+	flex: none;
+	width: 0.95em;
+	height: 0.95em;
+	transition: transform 260ms var(--wp--custom--ease);
+}
+
+/* One glyph, mirrored for the backwards direction. */
+.editorial-adjacent__item--previous .editorial-adjacent__arrow {
+	scale: -1 1;
+}
+
+/* The mirrored `scale` also flips this translate, so both arrows nudge outward. */
+.editorial-adjacent__item:hover .editorial-adjacent__arrow {
+	transform: translateX(0.25rem);
+}
+
+.editorial-adjacent__title {
+	display: block;
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+	.editorial-adjacent__item,
+	.editorial-adjacent__item--next {
+		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.editorial-adjacent__item--next .editorial-adjacent__eyebrow {
+		flex-direction: row;
+	}
+
+	.editorial-adjacent__media {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.editorial-adjacent__media img,
+	.editorial-adjacent__arrow {
+		transition: none;
+	}
+
+	.editorial-adjacent__item:hover .editorial-adjacent__media img {
+		transform: none;
+	}
+}

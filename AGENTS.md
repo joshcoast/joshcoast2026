@@ -36,6 +36,8 @@ Packages with a `package.json` build via `npm run build` from their own director
 - `wp-content/plugins/toolbox-blocks`
 - `wp-content/themes/jc-theme-switcher` (SCSS sources in `src/styles/` compile to `assets/css/`)
 
+`wp-content/themes/jc-editorial` ("JC Editorial") is an experimental block (FSE) theme with no build step: `theme.json`, `templates/`, `parts/`, `patterns/`, and small server-rendered blocks in `blocks/` (plain JS editor scripts). It registers the same content model as `jc-theme-switcher`, is deployed by the workflow but isn't the active theme on production. Site Editor customizations save to the database and override the theme files; use "Reset" in the Site Editor to fall back to the files.
+
 ## Production
 
 - **Live site:** https://joshcoast.com/
@@ -67,5 +69,6 @@ Packages with a `package.json` build via `npm run build` from their own director
 ## Gotchas
 
 - Only `wp-content/` custom code is tracked. Do not add core files to git.
+- Give custom themes and plugins a unique `jc-` folder slug and an `Update URI: false` header. WordPress matches updates by folder name, so a slug that exists on WordPress.org (for example `editorial`) can be "updated" and overwritten by an unrelated theme.
 - Never run `npx wp-scripts lint-js --fix <path>`. It ignores the path and reformats the whole project. This repo has no shared Prettier config; don't run `npx prettier --write` on a file without checking its package's formatter configuration and reviewing the diff. For files without a configured formatter, make only the requested, targeted formatting edits.
 - After changing SCSS in `jc-theme-switcher`, rebuild (`npm run build`); the site loads the compiled `.min.css` files.

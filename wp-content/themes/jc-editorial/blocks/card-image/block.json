@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "editorial/card-image",
+	"title": "Card Image",
+	"category": "theme",
+	"icon": "format-image",
+	"description": "A post's card image: the client teaser (or featured) image for clients, and category art for posts. Use it inside a Query Loop or a single template.",
+	"textdomain": "editorial",
+	"usesContext": [ "postId", "postType" ],
+	"attributes": {
+		"variant": { "type": "string", "enum": [ "card", "hero" ], "default": "card" }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "editorial-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

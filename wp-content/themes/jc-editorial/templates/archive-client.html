@@ -1,0 +1,40 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"editorial-header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"editorial-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group editorial-main">
+	<!-- wp:group {"align":"wide","className":"editorial-section","layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide editorial-section">
+		<!-- wp:paragraph {"className":"editorial-eyebrow"} -->
+		<p class="editorial-eyebrow">Selected work</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:heading {"level":1,"className":"editorial-entry-title"} -->
+		<h1 class="wp-block-heading editorial-entry-title">Client work</h1>
+		<!-- /wp:heading -->
+
+		<!-- wp:paragraph {"className":"editorial-lead"} -->
+		<p class="editorial-lead">Case studies from client projects: what the problem was, how it was built, and what shipped.</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:query {"queryId":40,"query":{"inherit":true}} -->
+		<div class="wp-block-query">
+			<!-- wp:post-template {"className":"editorial-cards","layout":{"type":"grid","minimumColumnWidth":"18rem"}} -->
+				<!-- wp:editorial/card-image /-->
+				<!-- wp:post-title {"level":2,"isLink":true} /-->
+				<!-- wp:post-excerpt {"excerptLength":24} /-->
+				<!-- wp:read-more {"content":"Read case study"} /-->
+			<!-- /wp:post-template -->
+
+			<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"left"}} -->
+				<!-- wp:query-pagination-previous /-->
+				<!-- wp:query-pagination-numbers /-->
+				<!-- wp:query-pagination-next /-->
+			<!-- /wp:query-pagination -->
+		</div>
+		<!-- /wp:query -->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer","className":"editorial-footer"} /-->

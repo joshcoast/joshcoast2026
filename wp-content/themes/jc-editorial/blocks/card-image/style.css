@@ -1,0 +1,49 @@
+.editorial-card-image {
+	display: block;
+	overflow: hidden;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: var(--wp--custom--radius);
+	background: var(--wp--preset--color--surface);
+}
+
+.editorial-card-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top center;
+}
+
+.editorial-card-image--card {
+	aspect-ratio: 16 / 9;
+}
+
+.editorial-card-image--card.editorial-card-image--client {
+	aspect-ratio: 16 / 10;
+}
+
+.editorial-card-image--card img {
+	transition: transform 400ms var(--wp--custom--ease);
+}
+
+.wp-block-post:hover .editorial-card-image--card img {
+	transform: scale(1.025);
+}
+
+.editorial-card-image--hero {
+	margin-block: 0;
+}
+
+.editorial-card-image--hero:not(.editorial-card-image--client) {
+	aspect-ratio: 2 / 1;
+}
+
+.editorial-card-image--hero.editorial-card-image--client img {
+	height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-post:hover .editorial-card-image--card img {
+		transform: none;
+	}
+}

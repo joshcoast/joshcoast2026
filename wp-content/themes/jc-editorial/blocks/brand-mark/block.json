@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "editorial/brand-mark",
+	"title": "Brand Mark",
+	"category": "theme",
+	"icon": "admin-users",
+	"description": "The illustrated face mark, with an optional name, linked to the home page.",
+	"textdomain": "editorial",
+	"attributes": {
+		"label": { "type": "string", "default": "Josh Coast" },
+		"showLabel": { "type": "boolean", "default": true },
+		"size": { "type": "string", "enum": [ "default", "small" ], "default": "default" },
+		"isLink": { "type": "boolean", "default": true }
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "editorial-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

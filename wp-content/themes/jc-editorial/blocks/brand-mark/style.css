@@ -1,0 +1,64 @@
+.editorial-brand-mark {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.1875rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+a.editorial-brand-mark:hover {
+	color: var(--wp--preset--color--ink);
+}
+
+.editorial-brand-mark__mark {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 3.25rem;
+	height: 3.25rem;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 50%;
+	background: var(--wp--preset--color--surface);
+	transition: border-color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.editorial-brand-mark__mark svg {
+	display: block;
+	width: 2.3125rem;
+	height: auto;
+	transform-origin: 50% 80%;
+	transition: transform 240ms var(--wp--custom--ease);
+}
+
+a.editorial-brand-mark:hover .editorial-brand-mark__mark,
+a.editorial-brand-mark:focus-visible .editorial-brand-mark__mark {
+	border-color: var(--wp--preset--color--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	a.editorial-brand-mark:hover .editorial-brand-mark__mark svg,
+	a.editorial-brand-mark:focus-visible .editorial-brand-mark__mark svg {
+		transform: rotate(-8deg);
+	}
+}
+
+.editorial-brand-mark--small .editorial-brand-mark__mark {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.editorial-brand-mark--small .editorial-brand-mark__mark svg {
+	width: 1.0625rem;
+}
+
+.editorial-brand-mark--small {
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}

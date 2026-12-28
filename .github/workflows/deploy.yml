@@ -48,6 +48,7 @@ jobs:
             "wp-content/plugins/coast-blocks/"
             "wp-content/plugins/toolbox-blocks/"
             "wp-content/themes/jc-theme-switcher/"
+            "wp-content/themes/jc-editorial/"
           )
 
           for SOURCE_PATH in "${DEPLOY_PATHS[@]}"; do

@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "editorial/references",
+	"title": "References",
+	"category": "theme",
+	"icon": "format-quote",
+	"description": "Colleague reference portraits. Clicking a portrait opens the quote in a speech bubble. Order them under References > Reorder.",
+	"textdomain": "editorial",
+	"supports": {
+		"html": false,
+		"align": [ "wide" ]
+	},
+	"editorScript": "editorial-blocks-editor",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

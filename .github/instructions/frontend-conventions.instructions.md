@@ -30,7 +30,8 @@ applyTo:
 - Decorative icons should remain hidden from assistive tech where appropriate.
 
 ## jc-theme-switcher style mode switcher
-- This repo currently standardizes on one active custom theme: `jc-theme-switcher`.
+- The live site's active custom theme is `jc-theme-switcher` (classic PHP theme).
+- `jc-editorial` is a separate, experimental block theme (templates, parts, patterns, `theme.json`) with only the Editorial look and no switcher. The rules in this section don't apply to it; style it through `theme.json` and its `style.css`.
 - Valid style schemes are `arcade`, `stripes`, and `editorial`.
 - Legacy `neon` should be treated as `stripes`.
 - Default scheme is `editorial`.

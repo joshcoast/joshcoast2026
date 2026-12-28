@@ -1,0 +1,28 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"editorial-header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"editorial-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group editorial-main">
+	<!-- wp:editorial/card-image {"variant":"hero","align":"wide","className":"editorial-single-hero"} /-->
+
+	<!-- wp:group {"tagName":"article","layout":{"type":"constrained"}} -->
+	<article class="wp-block-group">
+		<!-- wp:post-title {"level":1,"className":"editorial-entry-title"} /-->
+
+		<!-- wp:group {"className":"editorial-meta","layout":{"type":"flex","flexWrap":"wrap"}} -->
+		<div class="wp-block-group editorial-meta">
+			<!-- wp:post-date /-->
+			<!-- wp:post-author-name /-->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:post-terms {"term":"category","className":"is-style-chips"} /-->
+
+		<!-- wp:post-content {"layout":{"type":"constrained"}} /-->
+	</article>
+	<!-- /wp:group -->
+
+	<!-- wp:editorial/adjacent-posts {"align":"wide"} /-->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer","className":"editorial-footer"} /-->

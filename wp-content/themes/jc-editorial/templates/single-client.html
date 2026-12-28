@@ -1,0 +1,32 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"editorial-header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"editorial-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group editorial-main">
+	<!-- wp:post-featured-image {"align":"wide","className":"editorial-single-hero"} /-->
+
+	<!-- wp:group {"tagName":"article","layout":{"type":"constrained"}} -->
+	<article class="wp-block-group">
+		<!-- wp:paragraph {"className":"editorial-eyebrow"} -->
+		<p class="editorial-eyebrow">Case study</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:post-title {"level":1,"className":"editorial-entry-title"} /-->
+
+		<!-- wp:group {"className":"editorial-meta editorial-dates","layout":{"type":"flex","flexWrap":"wrap"}} -->
+		<div class="wp-block-group editorial-meta editorial-dates">
+			<!-- wp:post-date /-->
+			<!-- wp:post-date {"displayType":"modified"} /-->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:post-excerpt {"className":"editorial-deck"} /-->
+
+		<!-- wp:post-content {"layout":{"type":"constrained"}} /-->
+	</article>
+	<!-- /wp:group -->
+
+	<!-- wp:editorial/adjacent-posts {"align":"wide"} /-->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer","className":"editorial-footer"} /-->

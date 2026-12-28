@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "editorial/adjacent-posts",
+	"title": "Previous / Next Cards",
+	"category": "theme",
+	"icon": "leftright",
+	"description": "Previous and next cards with thumbnails. They wrap around at the ends, so the tour never dead-ends.",
+	"textdomain": "editorial",
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"align": [ "wide" ]
+	},
+	"editorScript": "editorial-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}
