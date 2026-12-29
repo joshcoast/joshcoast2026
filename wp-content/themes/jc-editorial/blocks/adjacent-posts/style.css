@@ -14,7 +14,7 @@
 	overflow: hidden;
 	border: 1px solid var(--wp--preset--color--rule-strong);
 	border-radius: var(--wp--custom--radius);
-	background: var(--wp--preset--color--paper);
+	background: var(--wp--preset--color--base);
 	color: var(--wp--preset--color--ink);
 	text-decoration: none;
 	transition: border-color var(--wp--custom--duration) var(--wp--custom--ease), background-color var(--wp--custom--duration) var(--wp--custom--ease);

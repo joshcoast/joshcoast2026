@@ -14,7 +14,7 @@
 	padding: 1rem;
 	border: 1px solid var(--wp--preset--color--rule-strong);
 	border-radius: var(--wp--custom--radius);
-	background: var(--wp--preset--color--paper);
+	background: var(--wp--preset--color--base);
 	cursor: pointer;
 	transition: border-color var(--wp--custom--duration) var(--wp--custom--ease), background-color var(--wp--custom--duration) var(--wp--custom--ease);
 }
@@ -103,7 +103,7 @@
 	padding: 1.5rem 1.5rem 1.25rem;
 	border: 1px solid var(--wp--preset--color--rule-strong);
 	border-radius: var(--wp--custom--radius);
-	background: var(--wp--preset--color--paper);
+	background: var(--wp--preset--color--base);
 	box-shadow: var(--wp--custom--shadow);
 }
 
