@@ -150,10 +150,39 @@ function editorial_navigation_link_download( $block_content, $block ) {
 add_filter( 'render_block_core/navigation-link', 'editorial_navigation_link_download', 10, 2 );
 
 /**
- * Mark the navigation link for the current page.
+ * Path of the nav page that holds the current view, for views without their own nav link.
+ *
+ * Notes (single posts, category and tag archives) belong to the page with the notes
+ * filter; clients belong to the Projects page.
+ *
+ * @return string Path with a trailing slash, or '' when the view has no parent section.
+ */
+function editorial_navigation_section_path() {
+	$page_id = 0;
+
+	if ( is_singular( 'post' ) || is_category() || is_tag() ) {
+		if ( function_exists( 'wp_blog_filter_get_listing_page_id' ) ) {
+			$page_id = wp_blog_filter_get_listing_page_id();
+		}
+		if ( ! $page_id ) {
+			$page    = get_page_by_path( 'joshs-notes' );
+			$page_id = $page ? $page->ID : 0;
+		}
+	} elseif ( is_singular( 'client' ) || is_post_type_archive( 'client' ) ) {
+		$page    = get_page_by_path( 'projects' );
+		$page_id = $page ? $page->ID : 0;
+	}
+
+	return $page_id ? trailingslashit( (string) wp_parse_url( get_permalink( $page_id ), PHP_URL_PATH ) ) : '';
+}
+
+/**
+ * Mark the navigation link for the current page or section.
  *
  * Core only does this for links to a post or term by ID. The header uses plain URLs so the
- * template works on any install, so links are matched on their path instead.
+ * template works on any install, so links are matched on their path instead. A link to the
+ * page that holds the current view (for example Notes on a single note) gets
+ * aria-current="true" so it shows as active without claiming to be this exact page.
  *
  * @param string $block_content Rendered block.
  * @return string
@@ -174,6 +203,8 @@ function editorial_navigation_link_current( $block_content ) {
 
 	if ( $link_path === $request_path ) {
 		$processor->set_attribute( 'aria-current', 'page' );
+	} elseif ( $link_path === editorial_navigation_section_path() ) {
+		$processor->set_attribute( 'aria-current', 'true' );
 	}
 
 	return $processor->get_updated_html();

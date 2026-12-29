@@ -190,7 +190,7 @@ a {
 	transition: color var(--wp--custom--duration) var(--wp--custom--ease), border-color var(--wp--custom--duration) var(--wp--custom--ease);
 }
 
-.editorial-nav .wp-block-navigation-item__content[aria-current="page"] {
+.editorial-nav .wp-block-navigation-item__content[aria-current] {
 	border-bottom-color: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--ink);
 }
@@ -221,6 +221,54 @@ a {
 	--editorial-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2v6M4.9 6.6 7 8.9l2.1-2.3'/%3E%3Cpath d='M3 11h8' stroke-width='2'/%3E%3C/svg%3E");
 }
 
+/* Resume and LinkedIn leave the site, so on the desktop bar they sit apart from the page
+   links as one segmented control (the look of the old style switcher). Spacing moves from
+   the flex gap to item margins so the pair can sit flush. */
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container {
+	gap: 0;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item + .wp-block-navigation-item {
+	margin-inline-start: clamp(1rem, 2vw, 1.75rem);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) :is(.is-download, .is-external) > .wp-block-navigation-item__content {
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--wp--preset--color--rule-strong);
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--ink-2);
+	font-size: 0.875rem;
+	font-weight: 500;
+	line-height: 1.25;
+	transition: color var(--wp--custom--duration) var(--wp--custom--ease), background-color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+/* The box already sets these apart, so the icons can be full strength and a touch larger. */
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) :is(.is-download, .is-external) > .wp-block-navigation-item__content::after {
+	width: 0.875rem;
+	height: 0.875rem;
+	opacity: 1;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .is-download > .wp-block-navigation-item__content {
+	border-radius: var(--wp--custom--radius) 0 0 var(--wp--custom--radius);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .is-external > .wp-block-navigation-item__content {
+	border-radius: 0 var(--wp--custom--radius) var(--wp--custom--radius) 0;
+}
+
+/* Join the pair: LinkedIn overlaps Resume's right border. */
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .is-download + .is-external {
+	margin-inline-start: -1px;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container:not(.is-menu-open) :is(.is-download, .is-external) > .wp-block-navigation-item__content:hover {
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+}
+
 /* The mobile overlay menu. */
 .editorial-nav .wp-block-navigation__responsive-container.is-menu-open {
 	padding: var(--wp--preset--spacing--pad);
@@ -243,7 +291,7 @@ a {
 	font-size: 1.125rem;
 }
 
-.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content[aria-current="page"] {
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content[aria-current] {
 	color: var(--wp--preset--color--accent);
 }
 
