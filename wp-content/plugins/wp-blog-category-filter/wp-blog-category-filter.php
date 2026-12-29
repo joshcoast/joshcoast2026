@@ -19,6 +19,8 @@ define( 'WP_BLOG_FILTER_URL', plugin_dir_url( __FILE__ ) );
 
 // Include settings
 require_once WP_BLOG_FILTER_PATH . 'includes/settings.php';
+require_once WP_BLOG_FILTER_PATH . 'includes/category-links.php';
+require_once WP_BLOG_FILTER_PATH . 'includes/notes-labels.php';
 
 /**
  * Determine whether filter features should run on the current view.

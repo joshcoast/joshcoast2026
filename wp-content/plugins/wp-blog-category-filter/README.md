@@ -61,6 +61,14 @@ This plugin uses **AJAX filtering** rather than direct category page links becau
 4. **Performance**: Faster navigation between categories
 5. **SEO**: URLs update for bookmarking without losing position
 
+### Category Links Deep Link to the Listing
+
+On the front end, category links (for example the chips from the core Post Terms block) point to the published page that contains the filter block or shortcode, with `?wpbf_cat=<category id>` preselecting that category. Admin screens, REST and AJAX requests, feeds, and sitemaps keep the normal category archive URLs. The page is found automatically and cached in the `wp_blog_filter_listing_page_id` option, which resets when any page is saved or deleted. Use the `wp_blog_filter_listing_page_id` filter to choose a different page, or return `0` to turn this off.
+
+### Posts Are Labeled "Notes" in the Admin
+
+`includes/notes-labels.php` relabels the built-in `post` type (menu, screen titles, buttons, and save and bulk notices) as Notes. Only the labels change: the post type is still `post`, so permalinks, queries, REST routes, and existing links stay the same.
+
 ### Post Format Control
 
 The plugin provides two ways to control post formatting:
