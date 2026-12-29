@@ -36,7 +36,7 @@ Packages with a `package.json` build via `npm run build` from their own director
 - `wp-content/plugins/toolbox-blocks`
 - `wp-content/themes/jc-theme-switcher` (SCSS sources in `src/styles/` compile to `assets/css/`)
 
-`wp-content/themes/jc-editorial` ("JC Editorial") is an experimental block (FSE) theme with no build step: `theme.json`, `templates/`, `parts/`, `patterns/`, and small server-rendered blocks in `blocks/` (plain JS editor scripts). It registers the same content model as `jc-theme-switcher`, is deployed by the workflow but isn't the active theme on production. Site Editor customizations save to the database and override the theme files; use "Reset" in the Site Editor to fall back to the files.
+`wp-content/themes/jc-editorial` ("JC Editorial") is a block (FSE) theme with no build step: `theme.json`, `templates/`, `parts/`, `patterns/`, and small server-rendered blocks in `blocks/` (plain JS editor scripts). It registers the same content model as `jc-theme-switcher` and is the active theme on production; `jc-theme-switcher` is still deployed. Site Editor customizations save to the database and override the theme files; use "Reset" in the Site Editor to fall back to the files.
 
 ## Production
 
