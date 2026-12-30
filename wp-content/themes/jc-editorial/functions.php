@@ -33,6 +33,16 @@ add_action( 'after_setup_theme', 'editorial_setup' );
 /** The theme stylesheet holds what theme.json can't express. */
 function editorial_enqueue_assets() {
 	wp_enqueue_style( 'editorial', get_stylesheet_uri(), array(), editorial_asset_version( 'style.css' ) );
+	wp_enqueue_script(
+		'editorial-mobile-menu',
+		get_theme_file_uri( 'assets/js/mobile-menu.js' ),
+		array(),
+		editorial_asset_version( 'assets/js/mobile-menu.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'editorial_enqueue_assets' );
 

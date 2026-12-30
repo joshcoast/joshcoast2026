@@ -161,6 +161,15 @@ a {
 	top: 0;
 	z-index: 40;
 	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+/* The frosted bar lives on a pseudo-element: a backdrop-filter on the header itself would
+   trap the fixed-position mobile menu inside the header's box. */
+.editorial-header::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
 	background: var(--wp--custom--topbar-bg);
 	backdrop-filter: saturate(1.4) blur(10px);
 	-webkit-backdrop-filter: saturate(1.4) blur(10px);
@@ -269,37 +278,256 @@ a {
 	color: var(--wp--preset--color--ink);
 }
 
-/* The mobile overlay menu. */
-.editorial-nav .wp-block-navigation__responsive-container.is-menu-open {
-	padding: var(--wp--preset--spacing--pad);
+/* ---------- Mobile menu ----------
+   Core's overlay menu, restyled as a panel that slides in from the right over a washed scrim.
+   Page links are big serif lines, numbered in mono; Resume and LinkedIn sit below as the same
+   joined pair as on desktop. assets/js/mobile-menu.js plays the closing slide and closes the
+   menu when the scrim is tapped. Core's selectors are specific, hence the doubled classes. */
+
+/* Open and close buttons share the lightbox's labelled outline button. The aria-labels
+   already name them, so the visible labels are visual only. */
+.editorial-nav .wp-block-navigation__responsive-container-open.wp-block-navigation__responsive-container-open.wp-block-navigation__responsive-container-open,
+.editorial-nav .wp-block-navigation__responsive-container-close.wp-block-navigation__responsive-container-close.wp-block-navigation__responsive-container-close {
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 1rem 0 0.75rem;
+	border: 1px solid var(--wp--preset--color--rule-strong);
+	border-radius: var(--wp--custom--radius);
 	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition: background-color var(--wp--custom--duration) var(--wp--custom--ease), border-color var(--wp--custom--duration) var(--wp--custom--ease);
 }
 
-.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+.editorial-nav :is(.wp-block-navigation__responsive-container-open, .wp-block-navigation__responsive-container-close):hover {
+	border-color: var(--wp--preset--color--ink);
+	background: var(--wp--preset--color--surface);
+}
+
+.editorial-nav :is(.wp-block-navigation__responsive-container-open, .wp-block-navigation__responsive-container-close) svg {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container-open::after {
+	content: "Menu" / "";
+}
+
+.editorial-nav .wp-block-navigation__responsive-container-close::after {
+	content: "Close" / "";
+}
+
+/* The scrim: the whole overlay, washed and blurred so the page shows through. */
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open.is-menu-open:not(.disable-default-overlay) {
+	padding: 0;
+	overflow-x: hidden;
+	background: rgba(14, 22, 38, 0.32);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	color: var(--wp--preset--color--ink);
+	animation: editorial-menu-fade 240ms var(--wp--custom--ease) both;
+}
+
+@media (prefers-color-scheme: dark) {
+	.editorial-nav .wp-block-navigation__responsive-container.is-menu-open.is-menu-open:not(.disable-default-overlay) {
+		background: rgba(0, 0, 0, 0.55);
+	}
+}
+
+/* The panel. */
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-close {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+	width: min(24rem, 100% - 3rem);
+	max-width: none;
+	margin: 0 0 0 auto;
+	padding: 1rem var(--wp--preset--spacing--pad) calc(env(safe-area-inset-bottom) + 2rem);
+	border-left: 1px solid var(--wp--preset--color--rule);
+	background:
+		radial-gradient(ellipse 120% 40% at 100% 0%, rgba(176, 155, 224, 0.14), transparent),
+		radial-gradient(ellipse 120% 40% at 0% 100%, rgba(123, 201, 224, 0.14), transparent),
+		var(--wp--preset--color--base);
+	box-shadow: -16px 0 48px rgba(14, 22, 38, 0.18);
+	animation: editorial-menu-slide 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-dialog {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close {
+	display: inline-flex;
+	position: static;
+	align-self: flex-end;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content.wp-block-navigation__responsive-container-content {
+	align-items: stretch;
+	padding-top: 2rem;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container.wp-block-navigation__container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	gap: 0;
 	width: 100%;
+	counter-reset: editorial-menu;
 }
 
 .editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item {
-	width: 100%;
+	animation: editorial-menu-item 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:nth-child(1) { animation-delay: 80ms; }
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:nth-child(2) { animation-delay: 120ms; }
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:nth-child(3) { animation-delay: 160ms; }
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:nth-child(4) { animation-delay: 200ms; }
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:nth-child(n + 5) { animation-delay: 240ms; }
+
+/* Page links: full-width rows with a number, the label, and an arrow. */
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) {
+	grid-column: 1 / -1;
 	border-bottom: 1px solid var(--wp--preset--color--rule);
+	counter-increment: editorial-menu;
 }
 
-.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-	padding: 0.75rem 0;
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:first-child {
+	border-top: 1px solid var(--wp--preset--color--rule);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content.wp-block-navigation-item__content {
+	display: flex;
+	align-items: baseline;
+	gap: 1rem;
+	width: 100%;
+	padding: 1rem 0;
 	border-bottom: 0;
-	font-size: 1.125rem;
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.75rem;
+	line-height: 1.15;
+	text-decoration: none;
 }
 
-.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content[aria-current] {
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content::before {
+	content: counter(editorial-menu, decimal-leading-zero);
+	min-width: 1.5rem;
+	color: var(--wp--preset--color--ink-3);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.05em;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content::after {
+	content: "\2192" / "";
+	margin-inline-start: auto;
+	color: var(--wp--preset--color--ink-3);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 1rem;
+	transition: transform var(--wp--custom--duration) var(--wp--custom--ease), color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content:hover {
 	color: var(--wp--preset--color--accent);
 }
 
-.editorial-nav .wp-block-navigation__responsive-container-open {
-	padding: 0.375rem;
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content:hover::after {
+	color: var(--wp--preset--color--accent);
+	transform: translateX(0.25rem);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content.wp-block-navigation-item__content[aria-current],
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item:not(.is-download, .is-external) > .wp-block-navigation-item__content[aria-current]::before {
+	color: var(--wp--preset--color--accent);
+}
+
+/* Resume and LinkedIn: a joined pair of outline buttons under the page links. */
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open :is(.is-download, .is-external) {
+	margin-top: 2rem;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open :is(.is-download, .is-external) > .wp-block-navigation-item__content.wp-block-navigation-item__content {
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
 	border: 1px solid var(--wp--preset--color--rule-strong);
-	border-radius: var(--wp--custom--radius);
+	background: var(--wp--preset--color--base);
 	color: var(--wp--preset--color--ink);
+	font-size: 1rem;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open :is(.is-download, .is-external) > .wp-block-navigation-item__content::after {
+	width: 1rem;
+	height: 1rem;
+	opacity: 1;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open :is(.is-download, .is-external) > .wp-block-navigation-item__content:hover {
+	background: var(--wp--preset--color--surface);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .is-download > .wp-block-navigation-item__content {
+	border-radius: var(--wp--custom--radius) 0 0 var(--wp--custom--radius);
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open .is-external > .wp-block-navigation-item__content {
+	margin-inline-start: -1px;
+	border-radius: 0 var(--wp--custom--radius) var(--wp--custom--radius) 0;
+}
+
+/* Closing: mobile-menu.js adds this class, waits for the slide, then lets core close. */
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open.is-closing.is-closing:not(.disable-default-overlay) {
+	animation: editorial-menu-fade 200ms var(--wp--custom--ease) reverse both;
+}
+
+.editorial-nav .wp-block-navigation__responsive-container.is-menu-open.is-closing .wp-block-navigation__responsive-close {
+	animation: editorial-menu-slide-out 200ms var(--wp--custom--ease) both;
+}
+
+@keyframes editorial-menu-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes editorial-menu-slide {
+	from { transform: translateX(100%); }
+	to { transform: translateX(0); }
+}
+
+@keyframes editorial-menu-slide-out {
+	from { transform: translateX(0); }
+	to { transform: translateX(100%); }
+}
+
+@keyframes editorial-menu-item {
+	from {
+		opacity: 0;
+		transform: translateX(1.5rem);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.editorial-nav .wp-block-navigation__responsive-container.is-menu-open,
+	.editorial-nav .wp-block-navigation__responsive-container.is-menu-open :is(.wp-block-navigation__responsive-close, .wp-block-navigation-item) {
+		animation: none !important;
+	}
 }
 
 /* ---------- Heading rules ----------
@@ -1255,16 +1483,24 @@ a {
 	transition: border-color var(--wp--custom--duration) var(--wp--custom--ease), color var(--wp--custom--duration) var(--wp--custom--ease), background-color var(--wp--custom--duration) var(--wp--custom--ease);
 }
 
-.wp-blog-filter__button:hover,
+.wp-blog-filter__container .wp-blog-filter__button:hover,
 .wp-blog-filter__page-btn:hover {
 	border-color: var(--wp--preset--color--ink);
 	color: var(--wp--preset--color--ink);
 }
 
-.wp-blog-filter__button:is([aria-pressed="true"], .active, .is-active, .wp-blog-filter__button--active) {
+/* Scoped to the container to beat the plugin's hover rules, which use the old theme's colors. */
+.wp-blog-filter__container .wp-blog-filter__button:is([aria-pressed="true"], .active, .is-active, .wp-blog-filter__button--active),
+.wp-blog-filter__container .wp-blog-filter__button:is([aria-pressed="true"], .active, .is-active, .wp-blog-filter__button--active):hover {
 	border-color: var(--wp--preset--color--ink);
 	background: var(--wp--preset--color--ink);
 	color: var(--wp--preset--color--paper);
+	cursor: default;
+}
+
+/* The plugin draws an arrow before hovered and active buttons. */
+.wp-blog-filter__container .wp-blog-filter__button.wp-blog-filter__button:is(:hover, :focus, *)::before {
+	content: none;
 }
 
 .wp-blog-filter__count {
