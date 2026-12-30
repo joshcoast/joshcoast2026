@@ -908,6 +908,11 @@ a {
 	margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
+/* "Wide width" blocks in a note or case study line up with the hero. */
+.editorial-main > article.alignwide .wp-block-post-content > .alignwide.alignwide {
+	max-width: 60rem;
+}
+
 .editorial-single-hero img {
 	border: 1px solid var(--wp--preset--color--rule);
 	border-radius: var(--wp--custom--radius);
@@ -942,6 +947,97 @@ a {
 
 .editorial-main > .wp-block-editorial-adjacent-posts {
 	margin-top: var(--wp--preset--spacing--60);
+}
+
+/* ---------- Image lightbox ----------
+   Core's "Expand on click" overlay. theme.json turns it on and editorial_image_lightbox_defaults()
+   leaves GIFs and theme images out; these rules make it match the rest of the theme. */
+
+.wp-lightbox-container img {
+	transition: box-shadow var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.wp-lightbox-container img:hover {
+	box-shadow: var(--wp--custom--shadow);
+}
+
+/* The enlarge button in the image's corner: a small outline button instead of frosted glass. */
+.wp-lightbox-container .lightbox-trigger,
+.wp-lightbox-container .lightbox-trigger:is(:hover, :focus, :not(:hover):not(:active):not(.has-background)) {
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid var(--wp--preset--color--rule-strong);
+	border-radius: var(--wp--custom--radius);
+	background-color: var(--wp--preset--color--base);
+	backdrop-filter: none;
+	color: var(--wp--preset--color--ink);
+	box-shadow: var(--wp--custom--shadow);
+}
+
+.wp-lightbox-container .lightbox-trigger:hover {
+	border-color: var(--wp--preset--color--ink);
+	background-color: var(--wp--preset--color--surface);
+}
+
+.wp-lightbox-container .lightbox-trigger path {
+	fill: currentColor;
+}
+
+/* The same washes as the page behind the enlarged image. */
+@media screen and (prefers-color-scheme: light) {
+	.wp-lightbox-overlay .scrim {
+		background-image:
+			radial-gradient(ellipse 70vw 60vh at 0% 10%, rgba(176, 155, 224, 0.16), transparent),
+			radial-gradient(ellipse 65vw 70vh at 100% 40%, rgba(123, 201, 224, 0.16), transparent),
+			radial-gradient(ellipse 70vw 65vh at 0% 90%, rgba(123, 201, 224, 0.14), transparent),
+			radial-gradient(ellipse 65vw 55vh at 100% 100%, rgba(176, 155, 224, 0.16), transparent);
+	}
+}
+
+.wp-lightbox-overlay .scrim {
+	opacity: 0.97;
+}
+
+/* A hairline frame and soft shadow so the image sits on the page like a card. The container
+   clips its contents, so the frame goes on it rather than on the image. */
+.wp-lightbox-overlay .lightbox-image-container {
+	border-radius: var(--wp--custom--radius);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--rule), var(--wp--custom--shadow);
+}
+
+.wp-lightbox-overlay .wp-lightbox-close-button,
+.wp-lightbox-overlay .wp-lightbox-close-button:is(:hover, :focus, :not(:hover):not(:active):not(.has-background)) {
+	top: calc(env(safe-area-inset-top) + 1rem);
+	right: calc(env(safe-area-inset-right) + 1rem);
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 1px solid var(--wp--preset--color--rule-strong);
+	border-radius: var(--wp--custom--radius);
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition: background-color var(--wp--custom--duration) var(--wp--custom--ease), border-color var(--wp--custom--duration) var(--wp--custom--ease);
+}
+
+.wp-lightbox-overlay .wp-lightbox-close-button:hover {
+	border-color: var(--wp--preset--color--ink);
+	background: var(--wp--preset--color--surface);
+}
+
+.wp-lightbox-overlay .wp-lightbox-close-icon svg {
+	width: 1rem;
+	height: 1rem;
+	fill: currentColor;
+}
+
+/* Core shows only the icon; a visible label matches the theme's other buttons. The button's
+   aria-label already says "Close", so this is visual only. */
+.wp-lightbox-overlay .wp-lightbox-close-button::after {
+	content: "Close" / "";
 }
 
 /* ---------- Pagination ---------- */

@@ -115,7 +115,7 @@ function editorial_site_info_binding( $source_args ) {
 
 	if ( 'copyright' === $key ) {
 		/* translators: %s: current year. */
-		return sprintf( __( '© %s Josh Coast. Designed and built in WordPress.', 'editorial' ), gmdate( 'Y' ) );
+		return sprintf( __( '© %s Josh Coast. Custom designed and built in WordPress.', 'editorial' ), gmdate( 'Y' ) );
 	}
 
 	if ( 'year' === $key ) {
@@ -210,3 +210,74 @@ function editorial_navigation_link_current( $block_content ) {
 	return $processor->get_updated_html();
 }
 add_filter( 'render_block_core/navigation-link', 'editorial_navigation_link_current' );
+
+/**
+ * theme.json turns the Image block lightbox on for every image. Opt some back out when the
+ * block hasn't set "Expand on click" itself:
+ *
+ * - GIFs, such as the joke at the end of each note, which should stay plain.
+ * - Images no wider than the reading column (40rem), which can't get any bigger. This
+ *   also covers the animated WebP jokes on older notes.
+ * - Images that aren't in the Media Library, such as the home portrait from the theme.
+ *
+ * An image linked to its own file ("Link to image file", the old way to see it larger) opens
+ * in the lightbox instead. Other links are left alone, since core skips linked images.
+ *
+ * @param array $parsed_block Parsed block.
+ * @return array
+ */
+function editorial_image_lightbox_defaults( $parsed_block ) {
+	if ( 'core/image' !== ( $parsed_block['blockName'] ?? '' ) || isset( $parsed_block['attrs']['lightbox'] ) ) {
+		return $parsed_block;
+	}
+
+	$attachment_id = (int) ( $parsed_block['attrs']['id'] ?? 0 );
+	$enlargeable   = false;
+
+	if ( $attachment_id && 'image/gif' !== get_post_mime_type( $attachment_id ) ) {
+		$metadata    = wp_get_attachment_metadata( $attachment_id );
+		$enlargeable = (int) ( $metadata['width'] ?? 0 ) > 640;
+	}
+
+	if ( ! $enlargeable ) {
+		$parsed_block['attrs']['lightbox'] = array( 'enabled' => false );
+		return $parsed_block;
+	}
+
+	if ( 'media' === ( $parsed_block['attrs']['linkDestination'] ?? '' ) ) {
+		$unlinked = preg_replace( '#<a\b[^>]*>\s*(<img\b[^>]*>)\s*</a>#i', '$1', $parsed_block['innerHTML'], 1, $count );
+
+		if ( $count ) {
+			$parsed_block['attrs']['linkDestination'] = 'none';
+			$parsed_block['innerHTML']                = $unlinked;
+			$parsed_block['innerContent']             = array( $unlinked );
+		}
+	}
+
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'editorial_image_lightbox_defaults' );
+
+/**
+ * Load the script that fits the enlarged image to the window, only on pages that have one.
+ *
+ * @param string $block_content Rendered Image block.
+ * @return string
+ */
+function editorial_image_lightbox_fit_script( $block_content ) {
+	if ( str_contains( $block_content, 'wp-lightbox-container' ) ) {
+		wp_enqueue_script(
+			'editorial-image-lightbox-fit',
+			get_theme_file_uri( 'assets/js/image-lightbox-fit.js' ),
+			array(),
+			editorial_asset_version( 'assets/js/image-lightbox-fit.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/image', 'editorial_image_lightbox_fit_script', 20 );
