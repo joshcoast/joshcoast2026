@@ -2,7 +2,7 @@
 /**
  * Plugin Name: JC Cookie Notice
  * Description: A tiny, dismissable terminal-style note (with a text cookie monster) saying the site doesn't use third-party cookies. Edit it under Settings → Cookie Notice.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Josh Coast
  * Text Domain: jc-cookie-notice
  * License: GPL v2 or later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'JC_COOKIE_NOTICE_VERSION', '1.1.1' );
+define( 'JC_COOKIE_NOTICE_VERSION', '1.1.2' );
 define( 'JC_COOKIE_NOTICE_OPTION', 'jc_cookie_notice' );
 
 /**
