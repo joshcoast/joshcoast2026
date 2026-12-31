@@ -1,0 +1,223 @@
+/* JC Cookie Notice: a tiny terminal window fixed to the bottom right. */
+
+.jc-cookie-notice {
+	--jc-cn-bg: #0d1117;
+	--jc-cn-bar: #161b22;
+	--jc-cn-border: #30363d;
+	--jc-cn-text: #c9d1d9;
+	--jc-cn-muted: #8b949e;
+	--jc-cn-green: #3fb950;
+	--jc-cn-blue: #58a6ff;
+	--jc-cn-cookie: #d29922;
+
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	/* Below the sticky header (z-index 40), which holds the mobile menu overlay. */
+	z-index: 30;
+	width: min(16rem, calc(100vw - 2rem));
+	overflow: hidden;
+	border: 1px solid var(--jc-cn-border);
+	border-radius: 0.5rem;
+	background: var(--jc-cn-bg);
+	box-shadow: 0 1rem 2rem -0.5rem rgba(13, 17, 23, 0.45);
+	color: var(--jc-cn-text);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	font-size: 0.6875rem;
+	line-height: 1.5;
+	opacity: 0;
+	transform: translateY(1rem);
+	transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.jc-cookie-notice[hidden] {
+	display: none;
+}
+
+.jc-cookie-notice.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
+.jc-cookie-notice.is-leaving {
+	opacity: 0;
+	transform: translateY(1rem);
+}
+
+/* ---------- Title bar ---------- */
+
+.jc-cookie-notice__bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+	border-bottom: 1px solid var(--jc-cn-border);
+	background: var(--jc-cn-bar);
+}
+
+.jc-cookie-notice__lights {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.jc-cookie-notice__light {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: #ff5f57;
+}
+
+.jc-cookie-notice__light--min {
+	background: #febc2e;
+}
+
+.jc-cookie-notice__light--max {
+	background: #28c840;
+}
+
+.jc-cookie-notice__title {
+	flex: 1;
+	overflow: hidden;
+	color: var(--jc-cn-muted);
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.jc-cookie-notice__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0.25rem;
+	background: transparent;
+	color: var(--jc-cn-muted);
+	cursor: pointer;
+}
+
+.jc-cookie-notice__close:hover {
+	background: var(--jc-cn-border);
+	color: var(--jc-cn-text);
+}
+
+/* ---------- Body ---------- */
+
+.jc-cookie-notice__body {
+	padding: 0.5rem 1rem 1rem;
+}
+
+.jc-cookie-notice__line,
+.jc-cookie-notice__message {
+	margin: 0;
+	font: inherit;
+}
+
+.jc-cookie-notice__message {
+	margin-top: 0.5rem;
+	color: var(--jc-cn-text);
+}
+
+.jc-cookie-notice__message a {
+	color: var(--jc-cn-blue);
+	text-decoration: underline;
+}
+
+.jc-cookie-notice__message code {
+	color: var(--jc-cn-green);
+	font: inherit;
+}
+
+.jc-cookie-notice__prompt {
+	color: var(--jc-cn-green);
+}
+
+.jc-cookie-notice__art {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.jc-cookie-notice__monster {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--jc-cn-blue);
+	font: inherit;
+	line-height: 1.25;
+	white-space: pre;
+}
+
+.jc-cookie-notice__cookie {
+	padding-bottom: 0.25rem;
+	color: var(--jc-cn-cookie);
+	white-space: pre;
+}
+
+/* ---------- Prompt line with the dismiss button ---------- */
+
+.jc-cookie-notice__line--input {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.jc-cookie-notice__button {
+	margin: 0;
+	padding: 0 0.5rem;
+	border: 1px solid var(--jc-cn-green);
+	border-radius: 0.25rem;
+	background: transparent;
+	color: var(--jc-cn-green);
+	font: inherit;
+	line-height: 1.5rem;
+	cursor: pointer;
+}
+
+.jc-cookie-notice__button:hover {
+	background: var(--jc-cn-green);
+	color: var(--jc-cn-bg);
+}
+
+.jc-cookie-notice__button:focus-visible,
+.jc-cookie-notice__close:focus-visible,
+.jc-cookie-notice__message a:focus-visible {
+	outline: 2px solid var(--jc-cn-blue);
+	outline-offset: 2px;
+}
+
+.jc-cookie-notice__cursor {
+	width: 0.5rem;
+	height: 1rem;
+	margin-left: -0.25rem;
+	background: var(--jc-cn-text);
+	animation: jc-cookie-notice-blink 1s steps(1) infinite;
+}
+
+@keyframes jc-cookie-notice-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jc-cookie-notice {
+		transition: none;
+	}
+
+	.jc-cookie-notice__cursor {
+		animation: none;
+	}
+}
+
+@media print {
+	.jc-cookie-notice {
+		display: none;
+	}
+}
