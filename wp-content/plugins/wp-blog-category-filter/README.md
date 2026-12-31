@@ -63,7 +63,7 @@ This plugin uses **AJAX filtering** rather than direct category page links becau
 
 ### Category Links Deep Link to the Listing
 
-On the front end, category links (for example the chips from the core Post Terms block) point to the published page that contains the filter block or shortcode, with `?wpbf_cat=<category id>` preselecting that category. Admin screens, REST and AJAX requests, feeds, and sitemaps keep the normal category archive URLs. The page is found automatically and cached in the `wp_blog_filter_listing_page_id` option, which resets when any page is saved or deleted. Use the `wp_blog_filter_listing_page_id` filter to choose a different page, or return `0` to turn this off.
+On the front end, category links (for example the chips from the core Post Terms block) point to the published page that contains the filter block or shortcode, with `?category=<category slug>` preselecting that category, for example `/joshs-notes/?category=artificial-intelligence`. The slug comes from the category itself, so new categories work without any setup. Old `?wpbf_cat=<category id>` links redirect permanently to the slug form. Admin screens, REST and AJAX requests, feeds, and sitemaps keep the normal category archive URLs. The page is found automatically and cached in the `wp_blog_filter_listing_page_id` option, which resets when any page is saved or deleted. Use the `wp_blog_filter_listing_page_id` filter to choose a different page, or return `0` to turn this off.
 
 ### Posts Are Labeled "Notes" in the Admin
 
@@ -157,6 +157,9 @@ For support, please check:
 3. Plugin documentation
 
 ## Changelog
+
+### 1.1.0
+- Deep links use the category slug (`?category=<slug>`) instead of the ID. Old `?wpbf_cat=<id>` links redirect to the new form.
 
 ### 1.0.0
 - Initial release

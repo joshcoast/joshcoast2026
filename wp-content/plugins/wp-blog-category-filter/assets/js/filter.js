@@ -295,11 +295,16 @@
 		updateURL: function (categoryId, page) {
 			// Update URL for bookmarking and browser back/forward
 			var url = new URL(window.location);
+			var slug = this.$instance
+				.find('.wp-blog-filter__button[data-category="' + categoryId + '"]')
+				.data("slug");
 
-			if (categoryId > 0) {
-				url.searchParams.set("wpbf_cat", categoryId);
+			url.searchParams.delete("wpbf_cat");
+
+			if (categoryId > 0 && slug) {
+				url.searchParams.set("category", slug);
 			} else {
-				url.searchParams.delete("wpbf_cat");
+				url.searchParams.delete("category");
 			}
 
 			if (page > 1) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP Blog Category Filter
  * Description: AJAX-powered category filter for the WordPress blog page with consistent post formatting
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Josh Coast
  * Text Domain: wp-blog-category-filter
  * License: GPL v2 or later
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WP_BLOG_FILTER_VERSION', '1.0.0' );
+define( 'WP_BLOG_FILTER_VERSION', '1.1.0' );
 define( 'WP_BLOG_FILTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WP_BLOG_FILTER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -51,7 +51,7 @@ function wp_blog_filter_enqueue_scripts() {
 	);
 
 	// Localize script with AJAX data
-	$current_cat = isset( $_GET['wpbf_cat'] ) ? absint( $_GET['wpbf_cat'] ) : ( get_query_var( 'cat' ) ?: 0 );
+	$current_cat = wp_blog_filter_get_requested_category_id();
 
 	wp_localize_script(
 		'wp-blog-filter-js',
@@ -66,12 +66,49 @@ function wp_blog_filter_enqueue_scripts() {
 add_action( 'wp_enqueue_scripts', 'wp_blog_filter_enqueue_scripts' );
 
 /**
+ * Read the selected category from `?category=<slug>`.
+ *
+ * Unknown slugs fall back to all categories.
+ *
+ * @return int Category ID, or 0 for all categories.
+ */
+function wp_blog_filter_get_requested_category_id() {
+	if ( isset( $_GET['category'] ) && is_string( $_GET['category'] ) ) {
+		$term = get_term_by( 'slug', sanitize_title( wp_unslash( $_GET['category'] ) ), 'category' );
+
+		return $term ? (int) $term->term_id : 0;
+	}
+
+	return absint( get_query_var( 'cat' ) ?: 0 );
+}
+
+/**
+ * Send old `?wpbf_cat=<id>` links to `?category=<slug>` with a permanent redirect.
+ */
+function wp_blog_filter_redirect_legacy_category_param() {
+	if ( ! isset( $_GET['wpbf_cat'] ) ) {
+		return;
+	}
+
+	$url  = remove_query_arg( 'wpbf_cat' );
+	$term = get_term( absint( $_GET['wpbf_cat'] ), 'category' );
+
+	if ( $term instanceof WP_Term && ! isset( $_GET['category'] ) ) {
+		$url = add_query_arg( 'category', $term->slug, $url );
+	}
+
+	wp_safe_redirect( $url, 301 );
+	exit;
+}
+add_action( 'template_redirect', 'wp_blog_filter_redirect_legacy_category_param' );
+
+/**
  * Resolve the current filter state from URL parameters.
  *
  * @return array<string,int>
  */
 function wp_blog_filter_get_request_state() {
-	$current_cat = isset( $_GET['wpbf_cat'] ) ? absint( $_GET['wpbf_cat'] ) : absint( get_query_var( 'cat' ) ?: 0 );
+	$current_cat  = wp_blog_filter_get_requested_category_id();
 	$current_page = isset( $_GET['wpbf_page'] ) ? max( 1, absint( $_GET['wpbf_page'] ) ) : 1;
 
 	return array(
@@ -145,7 +182,8 @@ function wp_blog_filter_render_controls_html( $current_cat ) {
 			<?php foreach ( $categories as $category ) : ?>
 				<button type="button"
 						class="wp-blog-filter__button <?php echo (int) $current_cat === (int) $category->term_id ? 'wp-blog-filter__button--active' : ''; ?>"
-						data-category="<?php echo esc_attr( $category->term_id ); ?>">
+						data-category="<?php echo esc_attr( $category->term_id ); ?>"
+						data-slug="<?php echo esc_attr( $category->slug ); ?>">
 					<?php echo esc_html( $category->name ); ?>
 					<?php if ( $options['show_counts'] ) : ?>
 						<span class="wp-blog-filter__count">(<?php echo esc_html( $category->count ); ?>)</span>
@@ -288,7 +326,8 @@ function wp_blog_filter_add_filters() {
 			<?php foreach ( $categories as $category ) : ?>
 				<button type="button"
 						class="wp-blog-filter__button <?php echo $current_cat == $category->term_id ? 'wp-blog-filter__button--active' : ''; ?>"
-						data-category="<?php echo esc_attr( $category->term_id ); ?>">
+						data-category="<?php echo esc_attr( $category->term_id ); ?>"
+						data-slug="<?php echo esc_attr( $category->slug ); ?>">
 					<?php echo esc_html( $category->name ); ?>
 					<?php if ( $options['show_counts'] ) : ?>
 						<span class="wp-blog-filter__count">(<?php echo esc_html( $category->count ); ?>)</span>

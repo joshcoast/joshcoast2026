@@ -3,7 +3,7 @@
  * Point front-end category links at the filtered listing page.
  *
  * Category chips (for example the core Post Terms block) link to the
- * page that holds the filter, with `?wpbf_cat=<id>` preselecting that
+ * page that holds the filter, with `?category=<slug>` preselecting that
  * category, instead of the theme's category archive.
  */
 
@@ -92,6 +92,6 @@ function wp_blog_filter_category_term_link( $url, $term, $taxonomy ) {
 		return $url;
 	}
 
-	return add_query_arg( 'wpbf_cat', (int) $term->term_id, get_permalink( $page_id ) );
+	return add_query_arg( 'category', $term->slug, get_permalink( $page_id ) );
 }
 add_filter( 'term_link', 'wp_blog_filter_category_term_link', 10, 3 );
