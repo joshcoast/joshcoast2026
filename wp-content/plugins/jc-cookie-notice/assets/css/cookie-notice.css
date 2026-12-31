@@ -1,8 +1,8 @@
 /* JC Cookie Notice: a tiny terminal window fixed to the bottom right. */
 
 .jc-cookie-notice {
-	--jc-cn-bg: #0d1117;
-	--jc-cn-bar: #161b22;
+	--jc-cn-bg: #0d1117f2;
+	--jc-cn-bar: #161b22f2;
 	--jc-cn-border: #30363d;
 	--jc-cn-text: #c9d1d9;
 	--jc-cn-muted: #8b949e;
