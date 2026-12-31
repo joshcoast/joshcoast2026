@@ -53,6 +53,18 @@
 	padding: 0.25rem 0.25rem 0.25rem 0.5rem;
 	border-bottom: 1px solid var(--jc-cn-border);
 	background: var(--jc-cn-bar);
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.jc-cookie-notice.is-dragging {
+	box-shadow: 0 1.5rem 3rem -0.5rem rgba(13, 17, 23, 0.55);
+}
+
+.jc-cookie-notice.is-dragging .jc-cookie-notice__bar {
+	cursor: grabbing;
 }
 
 .jc-cookie-notice__lights {
